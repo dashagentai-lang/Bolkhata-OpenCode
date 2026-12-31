@@ -13,6 +13,12 @@ const REQUIRED_FILES = [
   'app/icons.js',
   'app/appearance.js',
   'app/main.js',
+  'app/state.js',
+  'lib/i18n.js',
+  'lib/format.js',
+  'lib/phone.js',
+  'lib/report.js',
+  'lib/db/repository.js',
   'icons/icon.svg',
   'manifest.webmanifest',
   'sw.js',
@@ -23,7 +29,7 @@ const REQUIRED_FILES = [
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'prompts']);
 const TEXT_EXTENSIONS = new Set(['.js', '.mjs', '.css', '.html', '.json', '.webmanifest', '.svg', '.md', '.txt', '.yml', '.yaml']);
-const CODE_PREFIXES = ['app/', 'styles/'];
+const CODE_PREFIXES = ['app/', 'lib/', 'styles/'];
 const CODE_FILES = new Set(['index.html', 'sw.js']);
 
 // Built from fragments so this sanity-check file never flags itself.

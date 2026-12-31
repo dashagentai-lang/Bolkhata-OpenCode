@@ -8,6 +8,12 @@ const APP_SHELL = [
   './app/main.js',
   './app/icons.js',
   './app/appearance.js',
+  './app/state.js',
+  './lib/i18n.js',
+  './lib/format.js',
+  './lib/phone.js',
+  './lib/report.js',
+  './lib/db/repository.js',
   './manifest.webmanifest',
   './icons/icon.svg'
 ];
