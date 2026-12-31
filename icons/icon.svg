@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bol Khata">
+  <defs>
+    <linearGradient id="bk-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="0.52" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="bk-page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ece5ff"/>
+    </linearGradient>
+    <radialGradient id="bk-glow" cx="0.82" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bk-bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#bk-glow)"/>
+  <circle cx="432" cy="84" r="150" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="10"/>
+  <circle cx="432" cy="84" r="230" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="10"/>
+  <g fill="url(#bk-page)">
+    <path d="M256 168c-26-22-58-32-96-32-18 0-34 3-48 8v214c14-5 30-8 48-8 38 0 70 10 96 32V168z"/>
+    <path d="M256 168c26-22 58-32 96-32 18 0 34 3 48 8v214c-14-5-30-8-48-8-38 0-70 10-96 32V168z" opacity="0.92"/>
+  </g>
+  <g fill="none" stroke="#6d28d9" stroke-width="14" stroke-linecap="round" opacity="0.72">
+    <path d="M152 204h56"/>
+    <path d="M152 250h56"/>
+    <path d="M152 296h40"/>
+    <path d="M304 204h56"/>
+    <path d="M304 250h56"/>
+    <path d="M304 296h40"/>
+  </g>
+  <path d="M256 168v222" fill="none" stroke="#c4b5fd" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="256" cy="118" r="26" fill="#ffffff" fill-opacity="0.18"/>
+  <circle cx="256" cy="118" r="12" fill="#ffffff"/>
+</svg>

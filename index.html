@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3ff">
+  <meta name="description" content="बोल खाता — आवाज़ से चलने वाली हिंग्लिश उधार खाता ऐप। Bol Khata, your voice-first udhaar ledger.">
+  <meta name="color-scheme" content="light dark">
+  <title>Bol Khata — बोल खाता</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <script type="module" src="app/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#screens">मुख्य सामग्री पर जाएँ / Skip to content</a>
+
+  <section id="lock" class="lock" aria-labelledby="lockTitle" hidden></section>
+
+  <header id="bar" class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 7v14"/>
+            <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+            <path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/>
+          </svg>
+        </span>
+        <div class="brand__text">
+          <h1>बोल खाता</h1>
+          <p>Bol Khata · Your voice ledger</p>
+        </div>
+      </div>
+      <button id="searchBtn" class="icon-btn" type="button" aria-label="ग्राहक खोजें / Search customers">
+        <span class="icon" data-icon="search"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="screens" class="screens" tabindex="-1">
+    <section id="screen-home" class="screen is-active" data-screen="home" aria-label="खाता / Ledger">
+      <article class="hero-card">
+        <div class="hero-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="hero-label">कुल बाकी उधार <span>Total to collect</span></p>
+        <p class="hero-total" id="total">₹0</p>
+        <div class="hero-pills">
+          <span class="pill">
+            <span class="icon icon--sm" data-icon="user"></span>
+            <span class="pill__text"><strong id="customerCount">0</strong> ग्राहक <em>customers</em></span>
+          </span>
+          <span class="pill">
+            <span class="icon icon--sm" data-icon="wallet"></span>
+            <span class="pill__text"><strong id="oweCount">0</strong> से लेना है <em>owe you</em></span>
+          </span>
+        </div>
+      </article>
+
+      <div class="summary-grid">
+        <article class="summary-card">
+          <div class="summary-card__top">
+            <span class="summary-icon summary-icon--credit" aria-hidden="true"><span class="icon" data-icon="arrowUp"></span></span>
+            <p class="summary-label">आज उधार <em>Credit today</em></p>
+          </div>
+          <p class="summary-amount" id="todayCredit">₹0</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-card__top">
+            <span class="summary-icon summary-icon--received" aria-hidden="true"><span class="icon" data-icon="arrowDown"></span></span>
+            <p class="summary-label">आज जमा <em>Received today</em></p>
+          </div>
+          <p class="summary-amount" id="todayReceived">₹0</p>
+        </article>
+      </div>
+
+      <button id="statusLine" class="status-pill" type="button" aria-label="ऐप की स्थिति देखें / View app status">
+        <span class="status-pill__dot" aria-hidden="true"></span>
+        <span class="status-pill__text">
+          <span id="statusText">आवाज़: तैयार · AI: डेमो · मोड: ऑफ़लाइन</span>
+          <span id="statusTextEn" class="status-pill__en">Voice ready · AI demo · Offline</span>
+        </span>
+        <span class="icon icon--sm status-pill__chevron" data-icon="chevron" aria-hidden="true"></span>
+      </button>
+
+      <section class="section customers" aria-labelledby="customersTitle">
+        <div class="section-head">
+          <h2 id="customersTitle">ग्राहक <span>Customers</span></h2>
+          <span class="badge badge--neutral" id="customerBadge">0</span>
+        </div>
+
+        <label class="field field--search">
+          <span class="icon" data-icon="search" aria-hidden="true"></span>
+          <span class="sr-only">ग्राहक खोजें / Search customers</span>
+          <input id="customerSearch" type="search" placeholder="ग्राहक खोजें / Search customers" autocomplete="off" enterkeyhint="search">
+        </label>
+
+        <div id="customers" class="customer-list" aria-live="polite">
+          <div class="empty-state">
+            <span class="empty-state__art" aria-hidden="true"><span class="icon" data-icon="wallet"></span></span>
+            <h3>अभी कोई ग्राहक नहीं <span>No customers yet</span></h3>
+            <p>जैसे ही आप बोलकर या लिखकर उधार लिखेंगे, ग्राहक यहाँ दिखेंगे।<span class="copy-en">Your customers will appear here once you add an udhaar by voice or typing.</span></p>
+            <p class="empty-state__example">“रामू को 500 रुपये उधार लिखो”<span>Try: “Ramu ko 500 udhaar likho”</span></p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="screen-reports" class="screen" data-screen="reports" aria-label="रिपोर्ट / Reports" hidden>
+      <div class="screen-intro">
+        <p class="eyebrow">रिपोर्ट <span>Reports</span></p>
+        <h2>अपने धंधे का पूरा हिसाब</h2>
+        <p class="screen-intro__sub">आपकी दैनिक और मासिक बिक्री रिपोर्ट यहाँ दिखेगी।<span class="copy-en">Your daily and monthly sales reports will appear here.</span></p>
+      </div>
+      <div class="placeholder-panel">
+        <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="chart"></span></span>
+        <h2>रिपोर्ट जल्द आ रही है <span>Reports coming soon</span></h2>
+        <p>दिन, हफ़्ते और महीने का उधार-जमा हिसाब एक नज़र में देखें और प्रिंट करें।<span class="copy-en">See daily, weekly and monthly credit and payments at a glance, then print.</span></p>
+        <span class="badge">अगला अपडेट / Next milestone</span>
+      </div>
+    </section>
+
+    <section id="screen-customer" class="screen" data-screen="customer" aria-label="ग्राहक / Customer" hidden>
+      <div class="screen-intro">
+        <p class="eyebrow">ग्राहक <span>Customer</span></p>
+        <h2>ग्राहक की पूरी कहानी</h2>
+        <p class="screen-intro__sub">उधार, जमा और रिमाइंडर एक ही जगह।<span class="copy-en">Credit, payments and reminders in one place.</span></p>
+      </div>
+      <div class="placeholder-panel">
+        <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="user"></span></span>
+        <h2>ग्राहक विवरण जल्द आएगा <span>Customer details coming soon</span></h2>
+        <p>किसी ग्राहक पर टैप करने पर उसका पूरा खाता यहाँ खुलेगा।<span class="copy-en">Tap a customer to open their full ledger here.</span></p>
+        <span class="badge">अगला अपडेट / Next milestone</span>
+      </div>
+    </section>
+
+    <section id="screen-settings" class="screen" data-screen="settings" aria-label="सेटिंग्स / Settings" hidden>
+      <div class="screen-intro">
+        <p class="eyebrow">सेटिंग्स <span>Settings</span></p>
+        <h2>ऐप अपने हिसाब से</h2>
+        <p class="screen-intro__sub">थीम, आवाज़, भाषा और बैकअप।<span class="copy-en">Theme, voice, language and backup.</span></p>
+      </div>
+      <div class="placeholder-panel">
+        <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="sliders"></span></span>
+        <h2>सेटिंग्स जल्द आ रही हैं <span>Settings coming soon</span></h2>
+        <p>डार्क मोड, आवाज़ की भाषा, अपनी AI कुंजी और बैकअप विकल्प अगले अपडेट में मिलेंगे।<span class="copy-en">Dark mode, voice language, your own AI key and backup options are coming next.</span></p>
+        <span class="badge">अगला अपडेट / Next milestone</span>
+      </div>
+    </section>
+  </main>
+
+  <section id="status" class="sheet-veil" aria-label="स्थिति / Status" hidden></section>
+
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+  <nav class="dock" id="dock" aria-label="मुख्य नेविगेशन / Main navigation">
+    <div class="dock__inner">
+      <button class="dock__item is-active" type="button" data-nav="home" aria-label="खाता / Ledger" aria-current="page">
+        <span class="icon" data-icon="ledger"></span>
+        <span class="dock__label">खाता</span>
+        <span class="dock__sub">Ledger</span>
+      </button>
+      <button class="dock__item" type="button" data-nav="reports" aria-label="रिपोर्ट / Reports">
+        <span class="icon" data-icon="chart"></span>
+        <span class="dock__label">रिपोर्ट</span>
+        <span class="dock__sub">Reports</span>
+      </button>
+      <button id="mic" class="mic-fab" type="button" data-nav="mic" aria-label="बोलिए / Speak">
+        <span class="icon" data-icon="mic"></span>
+      </button>
+      <button class="dock__item" type="button" data-nav="type" aria-label="लिखें / Type">
+        <span class="icon" data-icon="type"></span>
+        <span class="dock__label">लिखें</span>
+        <span class="dock__sub">Type</span>
+      </button>
+      <button class="dock__item" type="button" data-nav="settings" aria-label="सेटिंग्स / Settings">
+        <span class="icon" data-icon="settings"></span>
+        <span class="dock__label">सेटिंग्स</span>
+        <span class="dock__sub">Settings</span>
+      </button>
+    </div>
+  </nav>
+</body>
+</html>

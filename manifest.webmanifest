@@ -1,0 +1,22 @@
+{
+  "name": "Bol Khata",
+  "short_name": "Bol Khata",
+  "description": "बोल खाता — आवाज़ से चलने वाली हिंग्लिश उधार खाता ऐप। A voice-first Hinglish udhaar ledger for kirana shopkeepers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ff",
+  "theme_color": "#6d28d9",
+  "lang": "hi",
+  "dir": "ltr",
+  "categories": ["finance", "business", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
+    }
+  ]
+}
