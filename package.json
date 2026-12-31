@@ -1,13 +1,14 @@
 {
   "name": "bol-khata-opencode",
-  "version": "0.6.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Bol Khata — a voice-first Hinglish udhaar khata PWA for Indian kirana shopkeepers.",
+  "description": "Bol Khata \u2014 a voice-first Hinglish udhaar khata PWA for Indian kirana shopkeepers.",
   "scripts": {
     "start": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
     "test": "node --test tests/unit/",
-    "opencode-proxy": "node scripts/opencode-proxy.mjs"
+    "opencode-proxy": "node scripts/opencode-proxy.mjs",
+    "android": "bash android/build.sh"
   }
 }

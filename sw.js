@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bol-khata-oc-v4';
+const CACHE_NAME = 'bol-khata-oc-v5';
 
 const APP_SHELL = [
   './',
@@ -12,8 +12,10 @@ const APP_SHELL = [
   './app/decide.js',
   './app/ui-data.js',
   './app/voice.js',
+  './app/downloads.js',
   './lib/i18n.js',
   './lib/settings.js',
+  './lib/autosetup.js',
   './lib/format.js',
   './lib/phone.js',
   './lib/report.js',

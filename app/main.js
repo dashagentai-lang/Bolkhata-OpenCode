@@ -62,6 +62,8 @@ import {
   voiceNeedsPassword
 } from '../lib/auth.js';
 import { createVoiceController } from './voice.js';
+import { maybeAutoSetupOpencode } from '../lib/autosetup.js';
+import { downloadTextFile } from './downloads.js';
 import { speak as speakText, cancelSpeech, initVoices } from '../lib/speech/speak.js';
 import {
   filterCustomers,
@@ -1950,17 +1952,6 @@ function bankDateStamp(date = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-}
-
 function bankDataForRange() {
   const { from, to } = currentBankRange();
   if (!bankRangeValid(from, to)) return null;
@@ -1979,8 +1970,7 @@ function handleBankCsv() {
   }
   try {
     const csv = bankStatementCsv(spec.data, { now: Date.now() });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    downloadBlob(blob, `${bankDateStamp()}-bank-statement.csv`);
+    downloadTextFile(csv, `${bankDateStamp()}-bank-statement.csv`, 'text/csv;charset=utf-8');
     showNotice(tr('bank.csvDone'));
   } catch {
     showNotice(tr('bank.csvFailed'));
@@ -2004,8 +1994,7 @@ function handleBankPrint() {
   }
   if (!win) {
     try {
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      downloadBlob(blob, `${bankDateStamp()}-bank-statement.html`);
+      downloadTextFile(html, `${bankDateStamp()}-bank-statement.html`, 'text/html;charset=utf-8');
     } catch {
       /* ignore fallback download failure */
     }
@@ -2029,8 +2018,7 @@ function handleBankPrint() {
     showNotice(tr('bank.printReady'));
   } catch {
     try {
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      downloadBlob(blob, `${bankDateStamp()}-bank-statement.html`);
+      downloadTextFile(html, `${bankDateStamp()}-bank-statement.html`, 'text/html;charset=utf-8');
     } catch {
       /* ignore */
     }
@@ -2245,16 +2233,10 @@ async function handleExportBackup() {
   try {
     const data = await exportLedger();
     const json = JSON.stringify(data, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
     const stamp = new Date().toISOString().slice(0, 10);
-    anchor.href = url;
-    anchor.download = `bol-khata-backup-${stamp}.json`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const filename = `bol-khata-backup-${stamp}.json`;
+    const mode = downloadTextFile(json, filename, 'application/json');
+    if (mode === 'none') throw new Error('download_failed');
     showNotice(tr('settings.backup.exported'));
   } catch {
     showNotice(tr('settings.backup.exportFailed'));
@@ -3424,6 +3406,12 @@ export function initApp() {
   wireEvents();
 
   const boot = async () => {
+    try {
+      const setup = await maybeAutoSetupOpencode();
+      if (setup && setup.applied) return;
+    } catch {
+      /* keep free-mode defaults */
+    }
     try {
       await initState();
     } catch {

@@ -10,38 +10,56 @@ const REQUIRED_FILES = [
   'index.html',
   'styles/tokens.css',
   'styles/app.css',
-  'app/icons.js',
-  'app/appearance.js',
-  'app/main.js',
-  'app/state.js',
-  'app/voice.js',
-  'lib/i18n.js',
-  'lib/settings.js',
-  'lib/format.js',
-  'lib/phone.js',
-  'lib/report.js',
-  'lib/bankreport.js',
-  'lib/ledgerScan.js',
-  'lib/auth.js',
-  'lib/db/repository.js',
-  'lib/providers/http.js',
-  'lib/providers/prompts.js',
-  'lib/providers/index.js',
-  'lib/speech/speak.js',
-  'lib/speech/recognize.js',
-  'lib/speech/recorder.js',
-  'scripts/opencode-proxy.mjs',
   'icons/icon.svg',
   'manifest.webmanifest',
   'sw.js',
-  'scripts/serve.mjs',
+  'app/appearance.js',
+  'app/decide.js',
+  'app/downloads.js',
+  'app/icons.js',
+  'app/main.js',
+  'app/state.js',
+  'app/ui-data.js',
+  'app/voice.js',
+  'lib/auth.js',
+  'lib/autosetup.js',
+  'lib/bankreport.js',
+  'lib/db/repository.js',
+  'lib/format.js',
+  'lib/i18n.js',
+  'lib/intent/normalize.js',
+  'lib/intent/resolve.js',
+  'lib/ledgerScan.js',
+  'lib/phone.js',
+  'lib/providers/browser.js',
+  'lib/providers/gemini.js',
+  'lib/providers/http.js',
+  'lib/providers/index.js',
+  'lib/providers/openai-compatible.js',
+  'lib/providers/opencode.js',
+  'lib/providers/prompts.js',
+  'lib/report.js',
+  'lib/settings.js',
+  'lib/speech/recognize.js',
+  'lib/speech/recorder.js',
+  'lib/speech/speak.js',
   'scripts/check.mjs',
-  'README.md'
+  'scripts/opencode-proxy.mjs',
+  'scripts/serve.mjs',
+  'android/AndroidManifest.xml',
+  'android/build.sh',
+  'android/README.md',
+  'android/res/drawable/ic_launcher.xml',
+  'android/src/com/bolkhata/oc/MainActivity.java',
+  'README.md',
+  'CHANGELOG.md',
+  '.gitignore'
 ];
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'prompts']);
-const TEXT_EXTENSIONS = new Set(['.js', '.mjs', '.css', '.html', '.json', '.webmanifest', '.svg', '.md', '.txt', '.yml', '.yaml']);
-const CODE_PREFIXES = ['app/', 'lib/', 'styles/'];
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'prompts', 'dist']);
+const TEXT_EXTENSIONS = new Set(['.js', '.mjs', '.css', '.html', '.json', '.webmanifest', '.svg', '.md', '.txt', '.yml', '.yaml', '.java', '.xml', '.sh']);
+const BINARY_EXTENSIONS = new Set(['.apk', '.dex', '.class', '.jar', '.keystore', '.idsig', '.zip', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff2']);
+const CODE_PREFIXES = ['app/', 'lib/', 'styles/', 'android/', 'scripts/'];
 const CODE_FILES = new Set(['index.html', 'sw.js']);
 
 // Built from fragments so this sanity-check file never flags itself.
@@ -57,7 +75,9 @@ async function walk(dir, files = []) {
   for (const entry of entries) {
     if (entry.isDirectory()) {
       if (SKIP_DIRS.has(entry.name)) continue;
-      await walk(path.join(dir, entry.name), files);
+      const child = path.join(dir, entry.name);
+      if (toPosix(path.relative(ROOT, child)) === 'android/build') continue;
+      await walk(child, files);
     } else if (entry.isFile()) {
       files.push(path.join(dir, entry.name));
     }
@@ -86,7 +106,11 @@ async function main() {
   }
 
   const allFiles = await walk(ROOT);
-  const textFiles = allFiles.filter((file) => TEXT_EXTENSIONS.has(path.extname(file).toLowerCase()));
+  const textFiles = allFiles.filter((file) => {
+    const ext = path.extname(file).toLowerCase();
+    if (BINARY_EXTENSIONS.has(ext)) return false;
+    return TEXT_EXTENSIONS.has(ext);
+  });
 
   for (const file of textFiles) {
     const relativePath = toPosix(path.relative(ROOT, file));
@@ -127,11 +151,12 @@ async function main() {
     lineCounts.push({ relativePath, count });
   }
 
+  const missingRequired = problems.filter((p) => p.startsWith('Missing required')).length;
   console.log('Bol Khata — sanity check');
   console.log('-------------------------');
-  console.log(`Required files: ${REQUIRED_FILES.length - problems.filter((p) => p.startsWith('Missing required')).length}/${REQUIRED_FILES.length} present`);
+  console.log(`Required files: ${REQUIRED_FILES.length - missingRequired}/${REQUIRED_FILES.length} present`);
 
-  console.log('\nApp code lines:');
+  console.log('\nSource code lines:');
   for (const { relativePath, count } of lineCounts) {
     console.log(`  ${String(count).padStart(5)}  ${relativePath}`);
   }
