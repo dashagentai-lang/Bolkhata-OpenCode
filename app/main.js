@@ -13,6 +13,7 @@ import {
   applyCommand,
   undoLast,
   updateCustomer,
+  importEntries,
   setLangPersisted,
   setSortPersisted,
   setAutomationPersisted,
@@ -39,6 +40,27 @@ import {
   resolveIntentProvider,
   intentProviderChain
 } from '../lib/providers/index.js';
+import {
+  buildBankStatement,
+  bankStatementCsv,
+  bankStatementHtml,
+  defaultBankRange,
+  parseDateInput,
+  dateText
+} from '../lib/bankreport.js';
+import { scanLedgerImage } from '../lib/ledgerScan.js';
+import {
+  hasAccount,
+  getAccount,
+  createAccount,
+  verifyLogin,
+  verifyPassword,
+  changePassword,
+  removeAccount,
+  setVoiceGuard,
+  voiceGuardEnabled,
+  voiceNeedsPassword
+} from '../lib/auth.js';
 import { createVoiceController } from './voice.js';
 import { speak as speakText, cancelSpeech, initVoices } from '../lib/speech/speak.js';
 import {
@@ -70,14 +92,20 @@ const ui = {
   busy: false,
   query: '',
   reportSort: 'newest',
+  bankFrom: '',
+  bankTo: '',
+  scanBusy: false,
   voiceState: 'idle',
   voiceInfo: null,
   voiceInterim: '',
+  voiceLastHeard: '',
   voiceLevel: 0,
+  voiceTypingFallback: false,
   voiceModeOverride: null,
   voiceFallbackNotified: '',
   providerTesting: '',
-  providerTest: {}
+  providerTest: {},
+  locked: false
 };
 
 let voiceController = null;
@@ -220,11 +248,12 @@ export function getCurrentScreen() {
 
 function navigate(screen, extra = {}) {
   if (!SCREEN_IDS[screen]) return false;
+  const page = extra.page === 'voice' || extra.page === 'security' ? extra.page : 'root';
   ui.route = {
     screen,
     id: extra.id ?? null,
     period: REPORT_PERIODS.includes(extra.period) ? extra.period : (ui.route.period || 'today'),
-    page: extra.page === 'voice' ? 'voice' : 'root'
+    page
   };
   ui.voiceModeOverride = null;
   closeTyping({ restoreFocus: false });
@@ -481,24 +510,95 @@ function renderReports() {
       <div class="entry-list">${entriesHtml}</div>
     </section>
 
-    <section class="section coming-grid">
-      <article class="coming-card">
-        <div class="coming-card__head">
-          <span class="setting-row__icon" aria-hidden="true">${ic('file')}</span>
-          <span class="badge badge--info">${esc(tr('reports.milestone6'))}</span>
-        </div>
-        <h3>${bi('reports.comingBank')}</h3>
-        <p>${bi('reports.comingBankBody')}</p>
-        <button class="btn btn--sm btn--block" type="button" disabled>${esc(tr('reports.comingSoon'))}</button>
-      </article>
-      <article class="coming-card">
+    ${renderBankPanel()}
+    ${renderScanPanel()}`;
+}
+
+function currentBankRange() {
+  const defaults = defaultBankRange();
+  const from = ui.bankFrom || defaults.from;
+  const to = ui.bankTo || defaults.to;
+  return { from, to };
+}
+
+function bankRangeValid(from, to) {
+  const fromTs = parseDateInput(from);
+  const toTs = parseDateInput(to);
+  return fromTs !== null && toTs !== null && fromTs <= toTs;
+}
+
+function renderBankPanel() {
+  const { from, to } = currentBankRange();
+  const valid = bankRangeValid(from, to);
+  let preview = '';
+  if (valid) {
+    const data = buildBankStatement({
+      customers: state.customers,
+      txns: state.txns,
+      from,
+      to
+    });
+    const summary = data.summary;
+    const stat = (labelKey, value, cls = '') => `
+      <div class="bank-stat">
+        <span>${esc(tr(labelKey))}</span>
+        <strong class="${cls}">${esc(value)}</strong>
+      </div>`;
+    preview = `
+      <div class="bank-preview">
+        ${stat('bank.opening', formatRupees(summary.openingOutstanding))}
+        ${stat('bank.creditGiven', formatRupees(summary.creditGiven), 'text-danger')}
+        ${stat('bank.paymentsReceived', formatRupees(summary.paymentsReceived), 'text-success')}
+        ${stat('bank.netMovement', formatRupees(summary.netMovement))}
+        ${stat('bank.closing', formatRupees(summary.closingOutstanding))}
+        ${stat('bank.entryCount', String(summary.entryCount))}
+      </div>`;
+  } else {
+    preview = `<p class="inline-error" role="alert">${bi('bank.invalidRange')}</p>`;
+  }
+
+  return `
+    <section class="section bank-panel" aria-labelledby="bankPanelTitle">
+      <div class="section-head">
+        <h2 id="bankPanelTitle">${esc(t('bank.panelTitle', state.lang))} <span>${esc(t('bank.panelTitle', otherLang()))}</span></h2>
+        <span class="badge badge--info">${esc(tr('reports.milestone6'))}</span>
+      </div>
+      <p class="bank-panel__intro">${bi('bank.panelSubtitle')}</p>
+      <div class="bank-range" role="group" aria-label="${esc(pairLabel('bank.rangeLabel'))}">
+        <label class="field-stack">
+          <span class="field-label">${esc(tr('bank.from'))}</span>
+          <input class="input" type="date" data-bank-from value="${esc(from)}" aria-label="${esc(pairLabel('bank.from'))}">
+        </label>
+        <label class="field-stack">
+          <span class="field-label">${esc(tr('bank.to'))}</span>
+          <input class="input" type="date" data-bank-to value="${esc(to)}" aria-label="${esc(pairLabel('bank.to'))}">
+        </label>
+      </div>
+      ${preview}
+      <div class="btn-row bank-actions">
+        <button class="btn btn--main" type="button" data-action="bank-csv">${ic('download')}<span>${esc(tr('bank.csvButton'))}</span></button>
+        <button class="btn" type="button" data-action="bank-print">${ic('printer')}<span>${esc(tr('bank.printButton'))}</span></button>
+      </div>
+      <p class="sheet-note">${esc(tr('bank.periodNote'))}</p>
+    </section>`;
+}
+
+function renderScanPanel() {
+  return `
+    <section class="section scan-panel" aria-labelledby="scanPanelTitle">
+      <div class="section-head">
+        <h2 id="scanPanelTitle">${esc(t('reports.comingScan', state.lang))} <span>${esc(t('reports.comingScan', otherLang()))}</span></h2>
+        <span class="badge badge--info">${esc(tr('reports.milestone6'))}</span>
+      </div>
+      <article class="coming-card scan-card">
         <div class="coming-card__head">
           <span class="setting-row__icon" aria-hidden="true">${ic('camera')}</span>
-          <span class="badge badge--info">${esc(tr('reports.milestone6'))}</span>
+          <span class="badge badge--neutral">${esc(tr('scan.takePhoto'))}</span>
         </div>
         <h3>${bi('reports.comingScan')}</h3>
         <p>${bi('reports.comingScanBody')}</p>
-        <button class="btn btn--sm btn--block" type="button" disabled>${esc(tr('reports.comingSoon'))}</button>
+        <p class="sheet-note">${bi('scan.photoHint')}</p>
+        <button class="btn btn--main btn--sm btn--block" type="button" data-action="scan-paper">${ic('camera')}<span>${esc(tr('scan.title'))}</span></button>
       </article>
     </section>`;
 }
@@ -737,24 +837,16 @@ function renderSettingsRoot(root) {
       </button>
     </section>
 
-    <section class="settings-group" aria-labelledby="settingsLater">
-      <h3 class="settings-group__title" id="settingsLater">${esc(t('common.more', state.lang))} · ${esc(t('common.more', otherLang()))}</h3>
-      <div class="setting-row is-disabled" aria-disabled="true">
-        <span class="setting-row__icon" aria-hidden="true">${ic('chart')}</span>
-        <span class="setting-row__body">
-          <strong>${esc(t('settings.pages.reportsBank', state.lang))}</strong>
-          <span>${esc(t('settings.placeholderReports', state.lang))}</span>
-        </span>
-        <span class="badge badge--neutral">${esc(tr('settings.comingSoon'))}</span>
-      </div>
-      <div class="setting-row is-disabled" aria-disabled="true">
+    <section class="settings-group" aria-labelledby="settingsSecurity">
+      <h3 class="settings-group__title" id="settingsSecurity">${esc(t('settings.pages.loginSecurity', state.lang))} · ${esc(t('settings.pages.loginSecurity', otherLang()))}</h3>
+      <button class="setting-row" type="button" data-action="open-security">
         <span class="setting-row__icon" aria-hidden="true">${ic('shield')}</span>
         <span class="setting-row__body">
           <strong>${esc(t('settings.pages.loginSecurity', state.lang))}</strong>
-          <span>${esc(t('settings.placeholderLogin', state.lang))}</span>
+          <span>${esc(tr('security.subtitle'))}</span>
         </span>
-        <span class="badge badge--neutral">${esc(tr('settings.comingSoon'))}</span>
-      </div>
+        <span class="setting-row__value">${esc(tr(hasAccount() ? 'security.accountTitle' : 'security.createTitle'))} ${ic('chevron')}</span>
+      </button>
     </section>
 
     <p class="settings-note">${esc(t('settings.aboutNote', state.lang))}<span class="copy-en">${esc(t('settings.aboutNote', otherLang()))}</span></p>`;
@@ -945,11 +1037,116 @@ function renderVoiceSettings(root) {
     <p class="settings-note">${esc(tr('providers.help'))}<span class="copy-en">${esc(tr('settings.aboutNote'))}</span></p>`;
 }
 
+function renderSecuritySettings(root) {
+  if (!root) return;
+  const account = getAccount();
+  let body;
+
+  if (!account) {
+    body = `
+      <section class="card security-card">
+        <span class="security-card__icon" aria-hidden="true">${ic('shield')}</span>
+        <h3>${esc(tr('security.createTitle'))}</h3>
+        <p class="sheet__sub">${bi('security.createBody')}</p>
+        <form class="form-grid" data-form="security-create" novalidate>
+          <label class="field-stack">
+            <span class="field-label">${esc(tr('security.username'))}</span>
+            <input class="input" name="username" type="text" placeholder="${esc(tr('security.usernamePlaceholder'))}" autocomplete="username" spellcheck="false" data-autofocus>
+          </label>
+          <label class="field-stack">
+            <span class="field-label">${esc(tr('security.password'))}</span>
+            <input class="input" name="password" type="password" placeholder="${esc(tr('security.passwordPlaceholder'))}" autocomplete="new-password">
+          </label>
+          <label class="field-stack">
+            <span class="field-label">${esc(tr('security.confirm'))}</span>
+            <input class="input" name="confirm" type="password" placeholder="${esc(tr('security.passwordPlaceholder'))}" autocomplete="new-password">
+          </label>
+          <p class="inline-error" data-security-error role="alert"></p>
+          <button class="btn btn--main btn--block" type="submit">${ic('lock')}<span>${esc(tr('security.createBtn'))}</span></button>
+        </form>
+      </section>`;
+  } else {
+    const created = account.createdAt ? formatDate(account.createdAt, state.lang) : '';
+    const guardOn = account.voiceGuard !== false;
+    body = `
+      <section class="card security-card security-account">
+        <div class="security-account__head">
+          <span class="avatar avatar--lg" aria-hidden="true">${esc(customerInitial(account.username))}</span>
+          <div>
+            <p class="eyebrow">${esc(tr('security.accountTitle'))}</p>
+            <h3>${esc(account.username)}</h3>
+            ${created ? `<p class="security-account__meta">${esc(created)}</p>` : ''}
+          </div>
+        </div>
+        <button class="btn btn--main btn--block" type="button" data-act="lock-now">${ic('lock')}<span>${esc(tr('security.lockNow'))}</span></button>
+      </section>
+
+      <section class="card security-card">
+        <label class="security-toggle">
+          <span class="setting-row__body">
+            <strong>${esc(tr('security.voiceGuard'))}</strong>
+            <span>${esc(tr('security.voiceGuardBody'))}</span>
+          </span>
+          <input type="checkbox" data-act="voice-guard" ${guardOn ? 'checked' : ''} aria-label="${esc(pairLabel('security.voiceGuard'))}">
+        </label>
+      </section>
+
+      <section class="card security-card">
+        <details class="security-details">
+          <summary>${esc(tr('security.changePassword'))}</summary>
+          <form class="form-grid" data-form="security-change" novalidate>
+            <label class="field-stack">
+              <span class="field-label">${esc(tr('security.currentPassword'))}</span>
+              <input class="input" name="current" type="password" autocomplete="current-password">
+            </label>
+            <label class="field-stack">
+              <span class="field-label">${esc(tr('security.newPassword'))}</span>
+              <input class="input" name="password" type="password" placeholder="${esc(tr('security.passwordPlaceholder'))}" autocomplete="new-password">
+            </label>
+            <label class="field-stack">
+              <span class="field-label">${esc(tr('security.confirm'))}</span>
+              <input class="input" name="confirm" type="password" autocomplete="new-password">
+            </label>
+            <p class="inline-error" data-security-error role="alert"></p>
+            <button class="btn btn--block" type="submit">${esc(tr('security.changeBtn'))}</button>
+          </form>
+        </details>
+        <details class="security-details security-details--danger">
+          <summary>${esc(tr('security.removeLogin'))}</summary>
+          <p class="sheet__sub">${esc(tr('security.removeBody'))}</p>
+          <form class="form-grid" data-form="security-remove" novalidate>
+            <label class="field-stack">
+              <span class="field-label">${esc(tr('security.password'))}</span>
+              <input class="input" name="password" type="password" autocomplete="current-password">
+            </label>
+            <p class="inline-error" data-security-error role="alert"></p>
+            <button class="btn btn--danger btn--block" type="submit">${esc(tr('security.removeBtn'))}</button>
+          </form>
+        </details>
+      </section>`;
+  }
+
+  root.innerHTML = `
+    <div class="voice-page-head">
+      <button class="btn btn--sm btn--ghost" type="button" data-action="settings-root">${ic('back')}<span>${esc(tr('buttons.back'))}</span></button>
+    </div>
+    <div class="screen-intro">
+      <p class="eyebrow">${esc(t('settings.pages.loginSecurity', state.lang))} <span>${esc(t('settings.pages.loginSecurity', otherLang()))}</span></p>
+      <h2>${esc(t('settings.pages.loginSecurity', state.lang))}</h2>
+      <p class="screen-intro__sub">${esc(tr('security.subtitle'))}</p>
+    </div>
+    ${body}`;
+}
+
 function renderSettings() {
   const root = document.getElementById('screen-settings');
   if (!root) return;
   if (ui.route.screen === 'settings' && ui.route.page === 'voice') {
     renderVoiceSettings(root);
+    return;
+  }
+  if (ui.route.screen === 'settings' && ui.route.page === 'security') {
+    renderSecuritySettings(root);
     return;
   }
   renderSettingsRoot(root);
@@ -1228,6 +1425,103 @@ function renderSheetMarkup(view) {
       </div>`;
   }
 
+  if (view.type === 'voice-auth') {
+    const transcript = String(view.transcript ?? view.result?.transcript ?? '').trim();
+    return `
+      ${sheetHead(esc(tr('gate.title')), esc(pairLabel('gate.title')))}
+      <div class="sheet__body">
+        <p class="sheet-message">${bi('gate.body')}</p>
+        <div class="gate-heard">
+          <span class="summary-row__label">${bi('gate.heard')}</span>
+          <p>${esc(transcript || '—')}</p>
+        </div>
+        <form class="form-grid" data-form="voice-auth" novalidate>
+          <label class="field-stack">
+            <span class="field-label">${esc(tr('security.password'))}</span>
+            <input id="voiceAuthPass" class="input" name="password" type="password" placeholder="${esc(tr('auth.passwordPlaceholder'))}" autocomplete="current-password" data-autofocus>
+          </label>
+          <p id="voiceAuthError" class="inline-error" role="alert"></p>
+          <div class="sheet-actions">
+            <button class="btn" type="button" data-close>${esc(tr('buttons.cancel'))}</button>
+            <button class="btn btn--main" type="submit">${esc(tr('gate.submit'))}</button>
+          </div>
+        </form>
+        <p class="sheet-note">${esc(tr('gate.note'))}<span class="copy-en">${esc(t('gate.note', otherLang()))}</span></p>
+      </div>`;
+  }
+
+  if (view.type === 'voice-error') {
+    const heard = String(view.heard ?? '').trim();
+    return `
+      ${sheetHead(esc(tr('voiceError.title')), esc(pairLabel('voiceError.title')))}
+      <div class="sheet__body">
+        <p class="sheet-message">${esc(view.message || tr('errors.micFailed'))}<span class="copy-en">${esc(tr('voiceError.body'))}</span></p>
+        ${heard ? `<div class="gate-heard"><span class="summary-row__label">${bi('gate.heard')}</span><p>${esc(heard)}</p></div>` : ''}
+        <div class="sheet-actions">
+          <button class="btn" type="button" data-action="voice-type-instead">${ic('type')}<span>${esc(tr('voiceError.typeInstead'))}</span></button>
+          <button class="btn btn--main" type="button" data-action="voice-retry">${ic('mic')}<span>${esc(tr('voiceError.tryAgain'))}</span></button>
+        </div>
+      </div>`;
+  }
+
+  if (view.type === 'scan') {
+    return `
+      ${sheetHead(esc(tr('scan.title')), esc(pairLabel('scan.title')))}
+      <div class="sheet__body">
+        <p class="sheet__sub">${bi('scan.subtitle')}</p>
+        <input type="file" data-scan-file accept="image/*" capture="environment" hidden aria-label="${esc(pairLabel('scan.uploadedLabel'))}">
+        ${view.error ? `<p class="inline-error" role="alert">${esc(tr(view.error))}</p>` : ''}
+        <button class="btn btn--main btn--block scan-pick-btn" type="button" data-action="scan-pick">${ic('camera')}<span>${esc(tr('scan.takePhoto'))}</span></button>
+        <p class="sheet-note">${esc(tr('scan.photoHint'))}<span class="copy-en">${esc(t('scan.photoHint', otherLang()))}</span></p>
+        <p class="sheet-note">${esc(tr('scan.noKeyShort'))}<span class="copy-en">${esc(t('scan.noKeyShort', otherLang()))}</span></p>
+        ${closeButton()}
+      </div>`;
+  }
+
+  if (view.type === 'scan-loading') {
+    return `
+      ${sheetHead(esc(tr('scan.reading')), esc(pairLabel('scan.title')))}
+      <div class="sheet__body scan-loading" role="status" aria-live="polite">
+        <span class="scan-spinner" aria-hidden="true">${ic('camera')}</span>
+        <p class="sheet-message">${esc(tr('scan.reading'))}</p>
+        <p class="sheet-note">${esc(tr('scan.readingHint'))}</p>
+      </div>`;
+  }
+
+  if (view.type === 'scan-review') {
+    const entries = Array.isArray(view.entries) ? view.entries : [];
+    const selectedCount = entries.filter((entry) => entry.checked !== false).length;
+    const rows = entries.map((entry, index) => {
+      const isPayment = entry.kind === 'payment';
+      const items = Array.isArray(entry.items) && entry.items.length ? entry.items.join(', ') : '';
+      const dateLabel = entry.at ? formatDate(entry.at, state.lang) : '';
+      const meta = [items, dateLabel].filter(Boolean).join(' · ');
+      return `
+        <label class="scan-row">
+          <input type="checkbox" data-scan-check="${index}" ${entry.checked !== false ? 'checked' : ''}>
+          <span class="scan-row__main">
+            <span class="scan-row__name">${esc(entry.name)}</span>
+            <span class="scan-row__meta">
+              <span class="badge ${isPayment ? 'badge--success' : 'badge--danger'}">${esc(tr(isPayment ? 'ledger.payment' : 'ledger.credit'))}</span>
+              ${meta ? `<span>${esc(meta)}</span>` : ''}
+            </span>
+          </span>
+          <span class="scan-row__amount ${isPayment ? 'is-payment' : 'is-credit'}">${esc(formatRupees(entry.amount))}</span>
+        </label>`;
+    }).join('');
+    return `
+      ${sheetHead(esc(tr('scan.reviewTitle')), esc(pairLabel('scan.detected')))}
+      <div class="sheet__body">
+        <p class="sheet__sub">${bi('scan.reviewHint')}</p>
+        <div class="scan-list">${rows}</div>
+        <p class="scan-summary" data-scan-summary>${esc(tf('scan.reviewSummary', { count: entries.length, selected: selectedCount }, state.lang))}</p>
+        <div class="sheet-actions">
+          <button class="btn" type="button" data-close>${esc(tr('buttons.close'))}</button>
+          <button class="btn btn--main" type="button" data-action="scan-import" ${selectedCount ? '' : 'disabled'}>${esc(tf('scan.confirmCount', { count: selectedCount }, state.lang))}</button>
+        </div>
+      </div>`;
+  }
+
   return '';
 }
 
@@ -1269,39 +1563,50 @@ function closeSheet({ restoreFocus = true } = {}) {
 
 /* ---------- typing sheet ---------- */
 
-function openTyping() {
+function openTyping(prefill = null, { fallback = false } = {}) {
   const root = document.getElementById('typingSheet');
   const input = document.getElementById('text');
   if (ui.typingOpen && input) {
+    if (prefill !== null) {
+      input.value = String(prefill);
+      input.select();
+    }
+    if (fallback) ui.voiceTypingFallback = true;
     input.focus({ preventScroll: true });
     return;
   }
   if (!root) return;
   lastTypingFocus = document.activeElement;
   ui.typingOpen = true;
+  ui.voiceTypingFallback = Boolean(fallback);
+  const initial = prefill === null || prefill === undefined ? '' : String(prefill);
   root.innerHTML = `
     <div class="typing-panel" role="dialog" aria-modal="true" aria-labelledby="typingTitle">
       <div class="sheet__head">
         <div>
           <p class="eyebrow">${esc(t('typing.title', state.lang))} · ${esc(t('typing.title', otherLang()))}</p>
           <h2 id="typingTitle">${esc(tr('typing.title'))}</h2>
-          <p class="sheet__sub">${esc(tr('typing.body'))}</p>
+          <p class="sheet__sub">${esc(fallback ? tr('voiceError.typingHint') : tr('typing.body'))}</p>
         </div>
         <button class="icon-btn icon-btn--sm" type="button" data-close-typing aria-label="${esc(tr('buttons.close'))}">${ic('close')}</button>
       </div>
       <form id="typingForm" class="typing-form" autocomplete="off">
         <label class="field field--typing">
           <span class="sr-only">${esc(pairLabel('typing.title'))}</span>
-          <input id="text" name="text" type="text" placeholder="${esc(tr('ledger.examplePlaceholder'))}" autocomplete="off" enterkeyhint="send">
+          <input id="text" name="text" type="text" value="${esc(initial)}" placeholder="${esc(tr('ledger.examplePlaceholder'))}" autocomplete="off" enterkeyhint="send">
         </label>
         <button id="send" class="btn btn--main btn--icon" type="submit" aria-label="${esc(tr('buttons.send'))}">${ic('send')}</button>
       </form>
+      ${fallback ? `<div class="typing-fallback"><button class="btn btn--sm" type="button" data-action="voice-retry">${ic('mic')}<span>${esc(tr('voiceError.tryAgain'))}</span></button></div>` : ''}
       <p class="typing-hint">${esc(tr('typing.hint'))}</p>
     </div>`;
   root.hidden = false;
   setTimeout(() => {
     const nextInput = document.getElementById('text');
-    if (nextInput) nextInput.focus({ preventScroll: true });
+    if (nextInput) {
+      if (initial) nextInput.select();
+      nextInput.focus({ preventScroll: true });
+    }
   }, 0);
 }
 
@@ -1310,6 +1615,7 @@ function closeTyping({ restoreFocus = true } = {}) {
   if (!root) return;
   if (!ui.typingOpen && root.hidden) return;
   ui.typingOpen = false;
+  ui.voiceTypingFallback = false;
   root.hidden = true;
   root.innerHTML = '';
   if (restoreFocus && lastTypingFocus && typeof lastTypingFocus.focus === 'function') {
@@ -1464,6 +1770,20 @@ async function handleResolved(result, context) {
       return;
     }
     openSheet({ type: 'problem', hint: hint || 'unknown' });
+    return;
+  }
+
+  if (
+    source === 'voice'
+    && !context.voiceVerified
+    && voiceNeedsPassword(result, { hasAccount: hasAccount(), voiceGuard: voiceGuardEnabled() })
+  ) {
+    openSheet({
+      type: 'voice-auth',
+      result,
+      context: { ...context, source, transcript },
+      transcript
+    });
     return;
   }
 
@@ -1623,6 +1943,260 @@ function handleCandidatePick(candidateId) {
   handleResolved(resolved, { source, transcript });
 }
 
+/* ---------- bank cashflow report ---------- */
+
+function bankDateStamp(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function bankDataForRange() {
+  const { from, to } = currentBankRange();
+  if (!bankRangeValid(from, to)) return null;
+  return {
+    from,
+    to,
+    data: buildBankStatement({ customers: state.customers, txns: state.txns, from, to })
+  };
+}
+
+function handleBankCsv() {
+  const spec = bankDataForRange();
+  if (!spec) {
+    showNotice(tr('bank.invalidRange'));
+    return;
+  }
+  try {
+    const csv = bankStatementCsv(spec.data, { now: Date.now() });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    downloadBlob(blob, `${bankDateStamp()}-bank-statement.csv`);
+    showNotice(tr('bank.csvDone'));
+  } catch {
+    showNotice(tr('bank.csvFailed'));
+  }
+}
+
+function handleBankPrint() {
+  const spec = bankDataForRange();
+  if (!spec) {
+    showNotice(tr('bank.invalidRange'));
+    return;
+  }
+  const html = bankStatementHtml(spec.data, { now: Date.now() });
+  let win = null;
+  try {
+    if (typeof window !== 'undefined' && typeof window.open === 'function') {
+      win = window.open('', '_blank');
+    }
+  } catch {
+    win = null;
+  }
+  if (!win) {
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, `${bankDateStamp()}-bank-statement.html`);
+    } catch {
+      /* ignore fallback download failure */
+    }
+    showNotice(tr('bank.printBlocked'));
+    return;
+  }
+  try {
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    const trigger = () => {
+      try {
+        win.focus();
+        win.print();
+      } catch {
+        /* ignore print failure */
+      }
+    };
+    if (win.document.readyState === 'complete') setTimeout(trigger, 150);
+    else win.addEventListener('load', trigger, { once: true });
+    showNotice(tr('bank.printReady'));
+  } catch {
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, `${bankDateStamp()}-bank-statement.html`);
+    } catch {
+      /* ignore */
+    }
+    showNotice(tr('bank.printBlocked'));
+  }
+}
+
+/* ---------- paper ledger scan ---------- */
+
+function scanErrorKey(code) {
+  switch (code) {
+    case 'no_vision_key': return 'scan.noKey';
+    case 'bad_key': return 'errors.badKey';
+    case 'quota': return 'errors.quota';
+    case 'server': return 'errors.server';
+    case 'bad_response': return 'errors.badResponse';
+    case 'network': return 'errors.network';
+    case 'timeout': return 'errors.timeout';
+    case 'invalid_image': return 'scan.invalidImage';
+    case 'too_large': return 'scan.tooLarge';
+    default: return 'scan.failed';
+  }
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(new Error('read_failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadScanImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('decode_failed'));
+    img.src = src;
+  });
+}
+
+async function prepareScanImage(file) {
+  const fail = (code) => {
+    const error = new Error(code);
+    error.code = code;
+    return error;
+  };
+  if (!file || !String(file.type || '').startsWith('image/')) throw fail('invalid_image');
+  if (Number(file.size) > 12 * 1024 * 1024) throw fail('too_large');
+  const original = await readFileAsDataUrl(file);
+  if (!original) throw fail('invalid_image');
+  let img;
+  try {
+    img = await loadScanImage(original);
+  } catch {
+    throw fail('invalid_image');
+  }
+  const width = Number(img.naturalWidth || img.width) || 0;
+  const height = Number(img.naturalHeight || img.height) || 0;
+  if (!width || !height) throw fail('invalid_image');
+  const maxSide = 1600;
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const outW = Math.max(1, Math.round(width * scale));
+  const outH = Math.max(1, Math.round(height * scale));
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return original;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.drawImage(img, 0, 0, outW, outH);
+    return canvas.toDataURL('image/jpeg', 0.82);
+  } catch {
+    return original;
+  }
+}
+
+function openScanSheet() {
+  ui.scanBusy = false;
+  openSheet({ type: 'scan' });
+}
+
+async function handleScanFile(file) {
+  if (!file) return;
+  if (ui.scanBusy) return;
+  ui.scanBusy = true;
+  openSheet({ type: 'scan-loading' });
+  try {
+    const dataUrl = await prepareScanImage(file);
+    const result = await scanLedgerImage(dataUrl, {
+      settings: currentSettings(),
+      now: Date.now(),
+      names: voiceNames()
+    });
+    if (!result || !result.ok) {
+      const key = scanErrorKey(result?.error);
+      openSheet({ type: 'scan', error: key });
+      showNotice(tr(key));
+      return;
+    }
+    if (!result.entries.length) {
+      openSheet({ type: 'scan', error: 'scan.noEntries' });
+      showNotice(tr('scan.noEntries'));
+      return;
+    }
+    const entries = result.entries.map((entry) => ({ ...entry, checked: true }));
+    openSheet({ type: 'scan-review', entries, provider: result.provider });
+  } catch (error) {
+    const key = scanErrorKey(error?.code || 'invalid_image');
+    openSheet({ type: 'scan', error: key });
+    showNotice(tr(key));
+  } finally {
+    ui.scanBusy = false;
+  }
+}
+
+function updateScanReviewCounts() {
+  const view = ui.view;
+  if (!view || view.type !== 'scan-review') return;
+  const entries = Array.isArray(view.entries) ? view.entries : [];
+  const selected = entries.filter((entry) => entry.checked !== false).length;
+  const root = document.getElementById('sheet');
+  if (!root) return;
+  const summary = root.querySelector('[data-scan-summary]');
+  if (summary) summary.textContent = tf('scan.reviewSummary', { count: entries.length, selected }, state.lang);
+  const importBtn = root.querySelector('[data-action="scan-import"]');
+  if (importBtn) {
+    importBtn.textContent = tf('scan.confirmCount', { count: selected }, state.lang);
+    importBtn.disabled = selected === 0;
+  }
+}
+
+async function handleScanImport() {
+  const view = ui.view;
+  if (!view || view.type !== 'scan-review' || ui.busy) return;
+  const chosen = (view.entries || []).filter((entry) => entry.checked !== false);
+  if (!chosen.length) {
+    showNotice(tr('scan.noneSelected'));
+    return;
+  }
+  ui.busy = true;
+  try {
+    const result = await importEntries(chosen.map((entry) => ({
+      name: entry.name,
+      kind: entry.kind,
+      amount: entry.amount,
+      items: entry.items,
+      at: entry.at
+    })));
+    closeSheet({ restoreFocus: false });
+    renderAll();
+    let message = tf('scan.added', { count: result.added }, state.lang);
+    if (result.newCustomers) {
+      message += ` · ${tf('scan.newCustomers', { count: result.newCustomers }, state.lang)}`;
+    }
+    showNotice(message);
+  } catch {
+    showNotice(tr('errors.storage'));
+  } finally {
+    ui.busy = false;
+  }
+}
+
 /* ---------- reports actions ---------- */
 
 async function handleSendReport() {
@@ -1727,6 +2301,8 @@ function voiceErrorMessage(error) {
     case 'bad_response': return tr('errors.badResponse');
     case 'recorder-failed': return tr('errors.recorderFailed');
     case 'audio-capture': return tr('errors.micFailed');
+    case 'start-failed': return tr('errors.micFailed');
+    case 'provider': return tr('errors.provider');
     case 'unsupported': return tr('errors.micUnsupportedSettings');
     case 'aborted': return '';
     default: return tr('errors.micFailed');
@@ -1800,6 +2376,7 @@ function handleVoiceState(next, info) {
     if (!voiceController || !voiceController.isRecording()) micTapActive = false;
   } else if (next === 'listening') {
     ui.voiceInterim = '';
+    ui.voiceLastHeard = '';
     ui.voiceLevel = 0;
     if (info?.fallbackFrom && ui.voiceFallbackNotified !== info.fallbackFrom) {
       ui.voiceFallbackNotified = info.fallbackFrom;
@@ -1827,9 +2404,46 @@ function handleVoiceTranscript(text, info) {
   });
 }
 
+const AUTO_TYPING_ERRORS = new Set(['network', 'provider', 'not-allowed', 'audio-capture', 'start-failed']);
+
 function handleVoiceError(error) {
+  const code = error?.code || '';
+  if (code === 'aborted') return;
+  const heard = String(ui.voiceInterim ?? '').trim();
+  if (heard) ui.voiceLastHeard = heard;
   const message = voiceErrorMessage(error);
-  if (message) showNotice(message);
+
+  if (AUTO_TYPING_ERRORS.has(code)) {
+    showNotice(tr('voiceError.micFailed'));
+    openTyping(ui.voiceLastHeard || '', { fallback: true });
+    return;
+  }
+
+  if (ui.view && ui.view.type !== 'voice-error') {
+    if (message) showNotice(message);
+    return;
+  }
+
+  openSheet({
+    type: 'voice-error',
+    code,
+    message: message || tr('errors.micFailed'),
+    heard: ui.voiceLastHeard || ''
+  });
+}
+
+function handleVoiceRetry() {
+  if (ui.typingOpen) closeTyping({ restoreFocus: false });
+  if (ui.view && ui.view.type === 'voice-error') closeSheet({ restoreFocus: false });
+  if (!voiceController || voiceController.isRecording()) return;
+  ui.voiceLastHeard = '';
+  micTapActive = true;
+  voiceController.begin('tap').catch(() => {});
+}
+
+function handleVoiceTypeInstead() {
+  if (ui.view && ui.view.type === 'voice-error') closeSheet({ restoreFocus: false });
+  openTyping(ui.voiceLastHeard || '', { fallback: true });
 }
 
 function wireMic() {
@@ -2061,6 +2675,116 @@ function toggleProviderKeyVisibility(id, button) {
   input.focus({ preventScroll: true });
 }
 
+/* ---------- login, lock and security ---------- */
+
+function setFormError(form, code) {
+  if (!form) return;
+  const node = form.querySelector('[data-security-error]') || form.querySelector('.inline-error');
+  if (!node) return;
+  if (!code) {
+    node.textContent = '';
+    return;
+  }
+  const key = `security.error.${code}`;
+  node.innerHTML = bi(key);
+}
+
+function lockElements() {
+  const ids = ['bar', 'screens', 'dock', 'sheet', 'typingSheet', 'voiceOverlay'];
+  return ids.map((id) => document.getElementById(id)).filter(Boolean);
+}
+
+function setAppInert(locked) {
+  for (const node of lockElements()) {
+    if ('inert' in node) node.inert = locked;
+    if (locked) node.setAttribute('aria-hidden', 'true');
+    else node.removeAttribute('aria-hidden');
+  }
+}
+
+function renderLock() {
+  const root = document.getElementById('lock');
+  if (!root) return;
+  const account = getAccount();
+  const username = account?.username || '';
+  root.innerHTML = `
+    <div class="lock__card lock__card--auth" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+      <span class="lock__badge" aria-hidden="true">${ic('lock')}</span>
+      <p class="eyebrow">${esc(t('auth.title', state.lang))} · ${esc(t('auth.title', otherLang()))}</p>
+      <h2 id="lockTitle">${esc(t('auth.loginTitle', state.lang))}</h2>
+      <p>${esc(account ? `${t('auth.signedInAs', state.lang)} ${username}` : t('auth.loginSubtitle', state.lang))}</p>
+      <p class="lock__sub">${esc(t('auth.lockSubtitle', state.lang))}<span class="copy-en">${esc(t('auth.lockSubtitle', otherLang()))}</span></p>
+      <form id="lockForm" class="lock__form form-grid" data-form="lock" novalidate>
+        <label class="field-stack">
+          <span class="field-label">${esc(t('auth.password', state.lang))}</span>
+          <input id="lockPass" class="input" name="password" type="password" placeholder="${esc(t('auth.passwordPlaceholder', state.lang))}" autocomplete="current-password" data-autofocus>
+        </label>
+        <p id="lockError" class="lock__error inline-error" role="alert"></p>
+        <button class="btn btn--main btn--block" type="submit">${ic('lock')}<span>${esc(t('auth.unlock', state.lang))}</span></button>
+      </form>
+      <p class="lock__note">${esc(t('auth.lockNote', state.lang))}<span class="copy-en">${esc(t('auth.lockNote', otherLang()))}</span></p>
+    </div>`;
+  root.hidden = false;
+  setTimeout(() => {
+    const input = document.getElementById('lockPass');
+    if (input && root.hidden === false) input.focus({ preventScroll: true });
+  }, 0);
+}
+
+function showLock() {
+  if (!hasAccount()) return;
+  cancelVoice();
+  closeTyping({ restoreFocus: false });
+  closeSheet({ restoreFocus: false });
+  ui.locked = true;
+  setAppInert(true);
+  renderLock();
+}
+
+function hideLock() {
+  ui.locked = false;
+  const root = document.getElementById('lock');
+  if (root) {
+    root.hidden = true;
+    root.innerHTML = '';
+  }
+  setAppInert(false);
+}
+
+async function submitLockForm(form) {
+  const input = form.querySelector('#lockPass');
+  const errorNode = form.querySelector('#lockError');
+  const password = input ? input.value : '';
+  const account = getAccount();
+  if (!account) {
+    hideLock();
+    renderAll();
+    return;
+  }
+  const result = await verifyLogin(account.username, password);
+  if (result && result.ok) {
+    hideLock();
+    renderAll();
+    return;
+  }
+  if (errorNode) errorNode.innerHTML = bi(result?.error === 'secure_context_required' ? 'security.error.secure_context_required' : 'auth.wrongPassword');
+  if (input) {
+    input.value = '';
+    input.focus({ preventScroll: true });
+  }
+}
+
+function handleLockNow() {
+  showLock();
+  if (ui.locked) showNotice(tr('security.locked'));
+}
+
+function resetSecurityForm(form) {
+  if (!form) return;
+  for (const field of form.querySelectorAll('input')) field.value = '';
+  setFormError(form, null);
+}
+
 /* ---------- events ---------- */
 
 function focusSearch() {
@@ -2078,6 +2802,7 @@ function focusSearch() {
 async function handleClick(event) {
   const target = event.target;
   if (!(target instanceof Element)) return;
+  if (ui.locked && !target.closest('#lock')) return;
 
   if (target.id === 'sheet') {
     closeSheet();
@@ -2120,7 +2845,7 @@ async function handleClick(event) {
   }
 
   if (target.closest('#back')) {
-    if (ui.route.screen === 'settings' && ui.route.page === 'voice') {
+    if (ui.route.screen === 'settings' && (ui.route.page === 'voice' || ui.route.page === 'security')) {
       navigate('settings');
       return;
     }
@@ -2142,6 +2867,14 @@ async function handleClick(event) {
     return;
   }
 
+  const actBtn = target.closest('[data-act]');
+  if (actBtn && !actBtn.matches('input[type="checkbox"]')) {
+    if (actBtn.dataset.act === 'lock-now') {
+      handleLockNow();
+      return;
+    }
+  }
+
   const actionBtn = target.closest('[data-action]');
   if (actionBtn) {
     const action = actionBtn.dataset.action;
@@ -2155,6 +2888,42 @@ async function handleClick(event) {
     }
     if (action === 'settings-root') {
       navigate('settings');
+      return;
+    }
+    if (action === 'open-security') {
+      navigate('settings', { page: 'security' });
+      return;
+    }
+    if (action === 'bank-csv') {
+      handleBankCsv();
+      return;
+    }
+    if (action === 'bank-print') {
+      handleBankPrint();
+      return;
+    }
+    if (action === 'scan-paper') {
+      openScanSheet();
+      return;
+    }
+    if (action === 'scan-pick') {
+      const input = document.querySelector('input[data-scan-file]');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+      return;
+    }
+    if (action === 'scan-import') {
+      await handleScanImport();
+      return;
+    }
+    if (action === 'voice-retry') {
+      handleVoiceRetry();
+      return;
+    }
+    if (action === 'voice-type-instead') {
+      handleVoiceTypeInstead();
       return;
     }
     if (action === 'toggle-key') {
@@ -2317,6 +3086,48 @@ function handleChange(event) {
     handleImportFile(file);
     return;
   }
+  if (target.matches('[data-bank-from]')) {
+    ui.bankFrom = target.value;
+    renderReports();
+    const { from, to } = currentBankRange();
+    if (!bankRangeValid(from, to)) showNotice(tr('bank.invalidRange'));
+    return;
+  }
+  if (target.matches('[data-bank-to]')) {
+    ui.bankTo = target.value;
+    renderReports();
+    const { from, to } = currentBankRange();
+    if (!bankRangeValid(from, to)) showNotice(tr('bank.invalidRange'));
+    return;
+  }
+  if (target.matches('input[data-scan-file]')) {
+    const input = target;
+    const file = input.files && input.files[0];
+    input.value = '';
+    handleScanFile(file).catch(() => showNotice(tr('scan.failed')));
+    return;
+  }
+  if (target.matches('[data-scan-check]')) {
+    const view = ui.view;
+    if (!view || view.type !== 'scan-review') return;
+    const index = Number(target.dataset.scanCheck);
+    if (!Number.isInteger(index) || !view.entries[index]) return;
+    view.entries[index].checked = Boolean(target.checked);
+    updateScanReviewCounts();
+    return;
+  }
+  if (target.matches('[data-act="voice-guard"]')) {
+    const enabled = Boolean(target.checked);
+    setVoiceGuard(enabled).then((result) => {
+      if (!result || !result.ok) {
+        showNotice(tr(`security.error.${result?.error || 'storage'}`));
+        renderSettings();
+        return;
+      }
+      showNotice(tr('settings.saved'));
+    }).catch(() => showNotice(tr('errors.storage')));
+    return;
+  }
   if (target.matches('[data-voice-stt]')) {
     const value = target.value;
     ui.voiceModeOverride = 'custom';
@@ -2357,9 +3168,33 @@ function handleChange(event) {
   }
 }
 
+function matchCandidateForTypedText(candidates, text) {
+  const q = String(text ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!q) return null;
+  for (const candidate of Array.isArray(candidates) ? candidates : []) {
+    const names = [candidate.name, ...(Array.isArray(candidate.aliases) ? candidate.aliases : [])]
+      .map((name) => String(name ?? '').trim().toLowerCase())
+      .filter(Boolean);
+    for (const name of names) {
+      if (q === name || (q.length >= 3 && name.includes(q)) || q.includes(name)) return candidate;
+    }
+  }
+  return null;
+}
+
 async function handleSubmit(event) {
   const form = event.target;
   if (!(form instanceof Element)) return;
+
+  if (form.matches('form[data-form="lock"]')) {
+    event.preventDefault();
+    await submitLockForm(form);
+    return;
+  }
+  if (ui.locked) {
+    event.preventDefault();
+    return;
+  }
 
   if (form.id === 'typingForm') {
     event.preventDefault();
@@ -2370,8 +3205,104 @@ async function handleSubmit(event) {
       if (input) input.focus({ preventScroll: true });
       return;
     }
+    const view = ui.view;
+    if (view && view.type === 'pick') {
+      const candidate = matchCandidateForTypedText(view.candidates || [], text);
+      if (candidate) {
+        const transcript = view.transcript || text;
+        closeTyping({ restoreFocus: false });
+        const resolved = resolveForCandidate(transcript, candidate);
+        await handleResolved(resolved, { source: 'typed', transcript });
+        return;
+      }
+    }
     closeTyping({ restoreFocus: false });
     await handleTranscript(text, { source: 'typed' });
+    return;
+  }
+
+  if (form.matches('form[data-form="voice-auth"]')) {
+    event.preventDefault();
+    const view = ui.view;
+    if (!view || view.type !== 'voice-auth') return;
+    const data = new FormData(form);
+    const password = String(data.get('password') ?? '');
+    const result = await verifyPassword(password);
+    if (!result || !result.ok) {
+      const errorNode = form.querySelector('#voiceAuthError');
+      if (errorNode) {
+        errorNode.innerHTML = bi(result?.error === 'secure_context_required' ? 'security.error.secure_context_required' : 'gate.wrong');
+      }
+      const input = form.querySelector('#voiceAuthPass');
+      if (input) {
+        input.value = '';
+        input.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const pending = { result: view.result, context: view.context || {} };
+    closeSheet({ restoreFocus: false });
+    await handleResolved(pending.result, { ...pending.context, voiceVerified: true });
+    return;
+  }
+
+  if (form.matches('form[data-form="security-create"]')) {
+    event.preventDefault();
+    const data = new FormData(form);
+    const username = String(data.get('username') ?? '').trim();
+    const password = String(data.get('password') ?? '');
+    const confirm = String(data.get('confirm') ?? '');
+    if (password !== confirm) {
+      setFormError(form, 'password_mismatch');
+      return;
+    }
+    const result = await createAccount(username, password);
+    if (!result || !result.ok) {
+      setFormError(form, result?.error || 'storage');
+      return;
+    }
+    resetSecurityForm(form);
+    renderAll();
+    showNotice(tr('security.loginEnabled'));
+    return;
+  }
+
+  if (form.matches('form[data-form="security-change"]')) {
+    event.preventDefault();
+    const data = new FormData(form);
+    const current = String(data.get('current') ?? '');
+    const password = String(data.get('password') ?? '');
+    const confirm = String(data.get('confirm') ?? '');
+    if (password !== confirm) {
+      setFormError(form, 'password_mismatch');
+      return;
+    }
+    const result = await changePassword(current, password);
+    if (!result || !result.ok) {
+      setFormError(form, result?.error || 'storage');
+      return;
+    }
+    resetSecurityForm(form);
+    renderSettings();
+    showNotice(tr('security.passwordChanged'));
+    return;
+  }
+
+  if (form.matches('form[data-form="security-remove"]')) {
+    event.preventDefault();
+    const data = new FormData(form);
+    const password = String(data.get('password') ?? '');
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      if (!window.confirm(tr('security.confirmRemove'))) return;
+    }
+    const result = await removeAccount(password);
+    if (!result || !result.ok) {
+      setFormError(form, result?.error || 'storage');
+      return;
+    }
+    resetSecurityForm(form);
+    renderAll();
+    showNotice(tr('security.removed'));
     return;
   }
 
@@ -2458,6 +3389,7 @@ function buildVoiceController() {
     },
     onInterim: (text) => {
       ui.voiceInterim = String(text ?? '');
+      if (ui.voiceInterim.trim()) ui.voiceLastHeard = ui.voiceInterim.trim();
       updateVoiceInterim(ui.voiceInterim);
     },
     onReady: (info) => {
@@ -2499,6 +3431,7 @@ export function initApp() {
     }
     setLang(state.lang);
     renderAll();
+    if (hasAccount()) showLock();
     wireServiceWorker();
   };
 

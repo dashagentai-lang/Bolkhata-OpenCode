@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bol-khata-oc-v3';
+const CACHE_NAME = 'bol-khata-oc-v4';
 
 const APP_SHELL = [
   './',
@@ -17,6 +17,9 @@ const APP_SHELL = [
   './lib/format.js',
   './lib/phone.js',
   './lib/report.js',
+  './lib/bankreport.js',
+  './lib/ledgerScan.js',
+  './lib/auth.js',
   './lib/intent/normalize.js',
   './lib/intent/resolve.js',
   './lib/db/repository.js',

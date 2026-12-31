@@ -1,6 +1,6 @@
 {
   "name": "bol-khata-opencode",
-  "version": "1.0.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Bol Khata — a voice-first Hinglish udhaar khata PWA for Indian kirana shopkeepers.",

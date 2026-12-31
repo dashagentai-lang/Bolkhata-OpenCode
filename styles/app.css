@@ -2699,7 +2699,7 @@ button.setting-row:hover {
 .typing-veil {
   position: fixed;
   inset: 0;
-  z-index: 55;
+  z-index: 92;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -3149,6 +3149,377 @@ button.setting-row:hover {
 
 @media (max-width: 360px) {
   .voice-modes .mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   Milestone 6 — Bank report, paper scan, login & voice fallback
+   ============================================================ */
+
+.inline-error {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--danger);
+}
+
+.inline-error:empty {
+  display: none;
+}
+
+.bank-panel {
+  padding: 16px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.bank-panel__intro {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.bank-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bank-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.bank-stat {
+  display: grid;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  min-width: 0;
+}
+
+.bank-stat span {
+  font-size: 0.66rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.bank-stat strong {
+  font-family: var(--font-num);
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bank-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.bank-actions .btn {
+  justify-content: center;
+}
+
+.scan-card {
+  border-style: solid;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.scan-pick-btn {
+  margin: 10px 0 6px;
+}
+
+.scan-loading {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 6px 12px;
+  text-align: center;
+}
+
+.scan-spinner {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--grad-brand);
+  box-shadow: var(--shadow-brand);
+}
+
+.scan-spinner .icon {
+  width: 26px;
+  height: 26px;
+  animation: micSpin 1.1s linear infinite;
+}
+
+.scan-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  max-height: 46dvh;
+  overflow-y: auto;
+}
+
+.scan-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+
+.scan-row input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--brand);
+  flex: none;
+}
+
+.scan-row__main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.scan-row__name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.scan-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.scan-row__amount {
+  flex: none;
+  font-family: var(--font-num);
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scan-row__amount.is-payment,
+.is-payment {
+  color: var(--success-ink);
+}
+
+.scan-row__amount.is-credit,
+.is-credit {
+  color: var(--danger);
+}
+
+.scan-summary {
+  margin: 6px 2px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.gate-heard {
+  padding: 11px 13px;
+  margin: 0 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.gate-heard p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.typing-fallback {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.typing-fallback .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- security page ---------- */
+
+.security-card {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.security-card__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  color: #fff;
+  background: var(--grad-brand);
+  box-shadow: var(--shadow-brand);
+}
+
+.security-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 780;
+}
+
+.security-account__head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.security-account__head h3 {
+  margin: 2px 0 0;
+}
+
+.security-account__meta {
+  margin: 3px 0 0;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+.security-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.security-toggle input[type="checkbox"] {
+  width: 44px;
+  height: 26px;
+  flex: none;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.security-details {
+  padding: 2px 0;
+}
+
+.security-details + .security-details {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.security-details summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-strong);
+  list-style: none;
+  padding: 6px 0;
+}
+
+.security-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.security-details summary::after {
+  content: "+";
+  float: right;
+  font-weight: 800;
+}
+
+.security-details[open] summary::after {
+  content: "–";
+}
+
+.security-details .form-grid {
+  margin-top: 8px;
+}
+
+.security-details--danger summary {
+  color: var(--danger);
+}
+
+/* ---------- lock card additions ---------- */
+
+.lock__card--auth {
+  width: min(100%, 384px);
+  padding: 26px 22px 22px;
+  align-items: stretch;
+  text-align: center;
+}
+
+.lock__card--auth .lock__badge {
+  margin: 0 auto 2px;
+}
+
+.lock__card--auth .eyebrow {
+  margin: 0;
+}
+
+.lock__card--auth p {
+  margin: 0 auto;
+}
+
+.lock__sub {
+  font-size: 0.76rem !important;
+}
+
+.lock__form {
+  margin-top: 8px;
+  text-align: left;
+}
+
+.lock__form .field-stack {
+  text-align: left;
+}
+
+.lock__note {
+  font-size: 0.7rem !important;
+  color: var(--text-soft) !important;
+}
+
+.lock__error {
+  text-align: center;
+}
+
+@media (max-width: 360px) {
+  .bank-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bank-actions {
     grid-template-columns: 1fr;
   }
 }

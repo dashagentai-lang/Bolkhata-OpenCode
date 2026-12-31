@@ -1,0 +1,61 @@
+Continue **BolKhata OpenCode** in this directory. Inspect existing code first; do not read/copy other projects on this machine. Vanilla ES modules, no dependencies/build step. Keep all 117 existing tests passing and the design polished.
+
+## Milestone 6 — the six advanced features
+
+### 1) Bank cashflow report — `lib/bankreport.js` + Reports UI
+- Pure module:
+  - `parseDateInput("YYYY-MM-DD")` → local-midnight timestamp or null (invalid dates null); `defaultBankRange(now)` → current month from first day to today as YYYY-MM-DD strings; `dateText(ts)` → `DD-MM-YYYY`.
+  - `buildBankStatement({customers, txns, from, to})` → `{from, to, generatedAt, summary:{openingOutstanding, creditGiven, paymentsReceived, netMovement, closingOutstanding, entryCount}, rows:[{at, dateText, customer, type, items, amount, kind}], dues:[{name, balance}]}`. Opening = total credit−payment before `from`; closing = opening + net; rows sorted chronological; payments labelled “Payment received (Jama)”, credits “Credit given (Udhaar)”; dues list customers with positive closing balance only, sorted high→low.
+  - `bankStatementCsv(data,{now})` — CRLF CSV with a summary section, entries header `Date,Customer,Type,Items / note,Amount (INR)`, rows, then customer dues section; proper CSV quoting for commas/quotes/newlines; Unicode fine; content ends CRLF.
+  - `bankStatementHtml(data,{now})` — complete printable `<!doctype html>` A4-friendly statement (business title “Bol Khata”, “Credit & Cashflow Statement”, period, summary boxes, entries table, dues table, footer note “Prepared from the shopkeeper's own ledger. For loan/verification purposes.”), all user text HTML-escaped, numbers via formatRupees, print CSS `@media print`.
+- Reports screen: replace the Milestone-6 placeholder with working **Bank cashflow report** panel (class `bank-panel`): From/To date inputs (`type="date"`, default current month via `defaultBankRange`, persisted or kept in UI state), summary preview when valid range, buttons **Download CSV** (`data-action="bank-csv"`) and **Print / Save PDF** (`data-action="bank-print"`). CSV: create Blob text/csv with UTF-8 BOM? (optional; standard csv) and download `${date}-bank-statement.csv` via temporary `<a download>`; show notice. Print: open new window, write HTML, call print after load (handle popup blocked → fallback download `.html` and notice). Also integrate client-side Android bridge if later present? not needed now.
+- Validate range; if from > to show error notice; tests for summary/rows/dues/CSV escaping/HTML escaping/dates.
+
+### 2) Photo → paper ledger scan — `lib/ledgerScan.js` + Reports UI
+- Pure module:
+  - `SCAN_PROMPT` (detailed: read handwritten Indian kirana ledger page; return JSON `{entries:[{name, kind:"credit"|"payment", amount, date, items}]}`; only visible rows; skip header/totals; Hindi/Hinglish names; dates DD-MM-YYYY or YYYY-MM-DD; don't invent).
+  - `normalizeScanEntries(rows, now)` — clean names/amounts (positive numeric), kind mapping udhaar/credit→credit, jama/payment/paid→payment; items array; parse date (DD-MM-YYYY, DD/MM/YYYY, YYYY-MM-DD) and fallback `at=now` when missing/invalid/future; drop invalid rows.
+  - `parseScanResponse(text, now)` — tolerant JSON extraction (markdown fences), accept `{entries:[...]}` or bare array; returns `{ok:true, entries}` or `{ok:false, error:"bad_response"}`.
+  - `scanLedgerImage(dataUrl, {settings, now, fetchImpl, timeoutMs=45000, names=[]})` — choose vision provider from settings: if `settings.intent` is a vision-capable provider try it first, then any other keyed provider in order **gemini, openai, opencode**; require a key (opencode base from settings.opencodeBase/default proxy) → if none return `{ok:false,error:"no_vision_key"}`; call:
+    - Gemini: generateContent with responseMimeType application/json + text prompt + inline_data image; API key via x-goog-api-key; parse candidates parts text.
+    - OpenAI: chat/completions with `image_url` data URL and model `gpt-4o-mini`; Bearer.
+    - OpenCode: `${opencodeBase}/chat/completions` with model `deepseek-v4.1-flash` (image_url dataURL, text prompt, max_tokens 1800) + headers incl x-opencode-session; parse choices[0].message.content.
+    - On each provider: non-OK mapped codes bad_key/quota/server/bad_response; parse response; if bad response try next provider; return `{ok:true, entries, provider: providerId}` or `{ok:false,error,provider?,detail?}`; mockable fetchImpl.
+  - Image helper in app (not unit): read File via FileReader, validate image type & size (≤ 12 MB), downscale using canvas to max 1600px long side JPEG quality ~0.82 before sending; fail readable.
+- Reports screen: replace Scan placeholder with working **Scan paper ledger** card/button (`data-action="scan-paper"`): opens scan view/sheet with a camera/photo file input (`accept="image/*" capture="environment"`, give accessible label; hidden input `input[data-scan-file]`; button triggers input click), loading/processing state, then **review sheet** listing extracted entries with checkboxes (default all checked), each showing name, credit/payment, amount, items/date; summary count; buttons **Add N entries** (`data-action="scan-import"`) and Close. On import: filter checked, call `importEntries(entries)` from state.js, close, notice `N entries added` + new customers count, refresh reports/home. Handle errors: no_vision_key (“add a Gemini/OpenAI key in Settings → Voice & AI or OpenCode with proxy”), no photo/invalid, provider error with friendly message; timeout. No auto-save before review; no image stored in ledger; image only sent to chosen provider key.
+
+### 3) Local login / password — `lib/auth.js` + Settings Login & security + lock overlay
+- localStorage key `bol-khata-oc:account`; account `{username, salt(hex), hash(hex/base64), iterations:120000, voiceGuard:true, createdAt}`; PBKDF2-SHA-256 via WebCrypto `crypto.subtle.deriveBits`; random salt via `crypto.getRandomValues`. If `crypto.subtle` unavailable (insecure context) return errors `secure_context_required`. Never store plaintext. Export:
+  - `hasAccount()`, `getAccount()` (public fields only, never hash/salt outside? returning {username, voiceGuard, createdAt}), `createAccount(username,password)` → `{ok:true, account}` or `{ok:false,error:"username_required"|"password_short"|"password_mismatch"|"secure_context_required"|"already_exists"|"storage"}` (username maybe 2+ chars, password min 6; if both password & confirm passed? UI checks mismatch; API takes one password + optional confirm? Keep `createAccount(username,password)`; UI checks confirm itself; tests).
+  - `verifyPassword(password)`, `verifyLogin(username,password)`, `changePassword(currentPassword,newPassword)`, `removeAccount(password)`, `setVoiceGuard(bool)`, `voiceGuardEnabled()`.
+  - Use `globalThis.crypto` and localStorage stub-friendly for Node tests; reset helpers if useful.
+- Boot/lock: if `auth.hasAccount()` at boot, show full-screen lock overlay `#lock` over app (rendered into existing `#lock` section, fixed, gradient branding, username, password input `#lockPass`, Unlock button, `#lockError`; prevent app interaction while locked; on correct verifyLogin → hide lock & render app; on wrong → inline bilingual error; clear password; Enter submits; lock screen on reload). Lock now in settings → immediately show lock overlay.
+- Settings → **Login & security** real subpage (`data-page="security"` or action) with:
+  - No account: create form `form[data-form="security-create"]`: username, password, confirm; submit calls createAccount (validate confirm locally; map errors to bilingual messages); on success show notice “Login enabled”; render account page.
+  - Account exists: username card; **Lock now** (`data-act="lock-now"`); toggle **Ask for password before saving a voice entry** bound to `setVoiceGuard`, default on; `<details>` **Change password** (current,new,confirm → changePassword) and **Remove login** (password → removeAccount) with confirm; notices/errors; all strings hi/en via i18n.
+- Auth unit tests with a memory localStorage + Node WebCrypto (Node 20 has crypto.subtle): create/login, wrong password, duplicate account, short password/missing username, change password, remove account, voiceGuard toggle, no plaintext in stored JSON. If Node lacks `FileReader` etc unrelated. Use stub `globalThis.crypto` fallback from `node:crypto`? In Node 20 `globalThis.crypto` exists; verify tests.
+
+### 4) Voice-entry password gate (feature 5)
+- When company account exists and `voiceGuardEnabled()` is true: any **voice-originated** transcript (`source:"voice"`) that resolves (rules or AI) to an action that would create/modify a ledger entry — `add_credit`, `add_payment`, including ambiguous clarify candidates that lead to an entry — must show a password verification sheet **before** confirmation/auto-save/any state mutation. Sheet: bilingual “Voice entry needs your password”, heard text summary, password input `form[data-form="voice-auth"]`, Submit; wrong password → inline error, no save, can retry or Cancel; correct → proceed through the normal decision/confirmation flow (depending on automation) with the pending result. Typed entries and non-mutating intents (report/dues/help/lookup/undo?) do not require the gate. If no account or toggle off → normal flow.
+- Ensure auto/semi automation never bypasses the gate for voice.
+- UI strings hi/en parity; tests pure helper if extracted (e.g. `voiceNeedsPassword(result, authState)`).
+
+### 5) Typing fallback when the mic fails (feature 4)
+- In voice controller / `app/main.js`: capture interim/last-heard text during listening (`lastHeard`); on any voice error (`not-allowed`, `audio-capture`, `start-failed`, `network`, `provider`, `no-speech`, `timeout`), do **not** discard what was heard or an open decision:
+  - Show a clear bilingual error sheet/notice with **Try again** and **Type instead** actions; for `network`/`provider`/`not-allowed`/`audio-capture`/`start-failed`, automatically open the typing sheet prefilled with `lastHeard` (if any) and show notice “Mic didn’t work — continue by typing”; user can edit & submit without starting over.
+  - If the user taps Type while a clarify/confirm/verify sheet is already open, keep that open question/decision and show the typing sheet above it; submitting typed text continues the same turn (for decisions, treat as resolved command flow; if clarify picker, typed text can match candidate names or user can tap candidate). No state loss.
+  - After successful typed submit, normal flow continues (typed entries do not trigger the voice gate since they are typed; if continuing a voice decision that already passed gate, don't re-gate).
+- Make `#text` input prefilled with `lastHeard` and selected; focus input; Escape/Close dismisses typing sheet (keep open decision below).
+- Tests/smoke: scripted SpeechRecognition emitting an interim then `error:"network"` → typing sheet opens prefilled with the interim text, submitting creates the entry; verify no crash.
+
+### Tests & verification
+- Add unit tests for bankreport, ledgerScan parsing/provider calls, auth. Aim for comprehensive coverage; `npm test` all pass (existing 117 + new).
+- `npm run check` pass; update `scripts/check.mjs` required files if useful; update `sw.js` SHELL with new libs + bump version `bol-khata-oc-v4` (or next) and package.json version `0.6.0` (or continue semver).
+- Headless smoke via `scripts/serve.mjs` at 390×780:
+  1. create account in Settings → Login & security; lock/reload lock screen; wrong/right login; unlock;
+  2. voice gate: scripted browser voice `"Ramesh ko 500 dedo"` → password sheet appears & total unchanged; wrong password no save; correct password saves → ₹500;
+  3. typed flow unaffected; lock now works;
+  4. bank report: open Reports, verify CSV download triggers (or intercept) and bank panel values; print function can be smoke-checked via stub window.open? at least no errors;
+  5. scan: mock network via request interception or stub? at least upload a tiny PNG with mocked provider response and confirm review/import works;
+  6. typing fallback with scripted interim+error.
+  No console errors; stop server. Final report: features done, tests/pass count, smoke results, remaining Android/APK/docs polish.
