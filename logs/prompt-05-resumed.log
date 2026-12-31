@@ -1,0 +1,813 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('app/main.js')
+s=p.read_text()
+old="""  const settings = currentSettings();
+  const mode = voiceModeOf(settings);
+  const sttResolved = resolveSttProvider(settings);
+  const intentResolved = resolveIntentProvider(settings);
+  const voiceSummary = `${t(`voice.mode.${mode}`, state.lang)} · ${providerDisplayName(sttResolved.provider, state.lang)} · ${t('status.ai', state.lang)}: ${intentResolved ? providerDisplayName(intentResolved, state.lang) : t('voice.off', state.lang)}`;"""
+new="""  const settings = currentSettings();
+  const voiceMode = voiceModeOf(settings);
+  const sttResolved = resolveSttProvider(settings);
+  const intentResolved = resolveIntentProvider(settings);
+  const voiceSummary = `${t(`voice.mode.${voiceMode}`, state.lang)} · ${providerDisplayName(sttResolved.provider, state.lang)} · ${t('status.ai', state.lang)}: ${intentResolved ? providerDisplayName(intentResolved, state.lang) : t('voice.off', state.lang)}`;"""
+assert old in s
+s=s.replace(old,new)
+p.write_text(s)
+PY
+node --check app/main.js && node --check app/voice.js && node --check lib/settings.js && node --check scripts/opencode-proxy.mjs && node --check lib/providers/http.js && node --check lib/providers/prompts.js && node --check lib/providers/openai-compatible.js && node --check lib/providers/gemini.js && node --check lib/providers/opencode.js && node --check lib/providers/index.js && node --check lib/speech/speak.js && node --check lib/speech/recognize.js && node --check lib/speech/recorder.js && node --check app/state.js
+(no output)
+[0m
+[0m← [0mWrite tests/unit/settings.test.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite tests/unit/providers.test.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite tests/unit/provider-impl.test.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite tests/unit/voice.test.js
+Wrote file successfully.
+[0m
+[0m$ [0mnpm test 2>&1 | tail -60
+...
+# Subtest: filterCustomers returns all when query is empty and matches subset otherwise
+ok 108 - filterCustomers returns all when query is empty and matches subset otherwise
+  ---
+  duration_ms: 0.941152
+  ...
+# Subtest: sortCustomers supports recent, name and balance
+ok 109 - sortCustomers supports recent, name and balance
+  ---
+  duration_ms: 8.902402
+  ...
+# Subtest: latestTxnMap picks the newest transaction per customer
+ok 110 - latestTxnMap picks the newest transaction per customer
+  ---
+  duration_ms: 0.323924
+  ...
+# Subtest: customerRowModel formats due, advance and clear rows
+ok 111 - customerRowModel formats due, advance and clear rows
+  ---
+  duration_ms: 1.126298
+  ...
+# Subtest: sortEntries and runningBalances work on transaction lists
+ok 112 - sortEntries and runningBalances work on transaction lists
+  ---
+  duration_ms: 0.500998
+  ...
+# Subtest: encodeWav writes a 16-bit mono PCM WAV header and samples
+ok 113 - encodeWav writes a 16-bit mono PCM WAV header and samples
+  ---
+  duration_ms: 1.5821
+  ...
+# Subtest: resampleLinear converts length and interpolates linearly
+ok 114 - resampleLinear converts length and interpolates linearly
+  ---
+  duration_ms: 0.612679
+  ...
+# Subtest: recorderSupport is false in Node and browser speech helpers degrade safely
+ok 115 - recorderSupport is false in Node and browser speech helpers degrade safely
+  ---
+  duration_ms: 0.410989
+  ...
+# Subtest: voice controller reports resolved engines and fallback information
+ok 116 - voice controller reports resolved engines and fallback information
+  ---
+  duration_ms: 0.387988
+  ...
+# Subtest: voice controller refuses begin when browser speech is unsupported in Node
+ok 117 - voice controller refuses begin when browser speech is unsupported in Node
+  ---
+  duration_ms: 0.355433
+  ...
+1..117
+# tests 117
+# suites 0
+# pass 117
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 239.235553
+[0m
+[0m$ [0mnpm run check 2>&1 | tail -60
+> bol-khata-opencode@1.0.0 check
+> node scripts/check.mjs
+
+Bol Khata — sanity check
+-------------------------
+Required files: 19/19 present
+
+App code lines:
+     82  app/appearance.js
+     54  app/decide.js
+     56  app/icons.js
+   2511  app/main.js
+    431  app/state.js
+    170  app/ui-data.js
+    411  app/voice.js
+    162  index.html
+    238  lib/db/repository.js
+    118  lib/format.js
+    583  lib/i18n.js
+    537  lib/intent/normalize.js
+    938  lib/intent/resolve.js
+     57  lib/phone.js
+     17  lib/providers/browser.js
+    144  lib/providers/gemini.js
+    174  lib/providers/http.js
+     66  lib/providers/index.js
+    178  lib/providers/openai-compatible.js
+    219  lib/providers/opencode.js
+     89  lib/providers/prompts.js
+    235  lib/report.js
+    160  lib/settings.js
+    189  lib/speech/recognize.js
+    410  lib/speech/recorder.js
+    107  lib/speech/speak.js
+   3155  styles/app.css
+    197  styles/tokens.css
+     97  sw.js
+  11785  total
+
+All checks passed.
+[0m
+[0m$ [0mpython3 - <<'PY'
+import json
+from pathlib import Path
+p=Path('package.json')
+d=json.loads(p.read_text())
+p.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n")
+
+p=Path('scripts/check.mjs')
+s=p.read_text()
+old="""  'app/main.js',
+  'app/state.js',
+  'lib/i18n.js',
+  'lib/format.js',
+  'lib/phone.js',
+  'lib/report.js',
+  'lib/db/repository.js',"""
+new="""  'app/main.js',
+  'app/state.js',
+  'app/voice.js',
+  'lib/i18n.js',
+  'lib/settings.js',
+  'lib/format.js',
+  'lib/phone.js',
+  'lib/report.js',
+  'lib/db/repository.js',
+  'lib/providers/http.js',
+  'lib/providers/prompts.js',
+  'lib/providers/index.js',
+  'lib/speech/speak.js',
+  'lib/speech/recognize.js',
+  'lib/speech/recorder.js',
+  'scripts/opencode-proxy.mjs',"""
+assert old in s
+s=s.replace(old,new)
+p.write_text(s)
+
+p=Path('README.md')
+s=p.read_text()
+s=s.replace("""- **M5** — voice input + BYOK AI providers (Web Speech, OpenAI-compatible, Gemini)""", """- **M5** — voice input + BYOK AI providers (Web Speech, Groq, OpenAI, Gemini, OpenCode Go)""")
+s=s.replace("""No customer data leaves the device in Milestone 1; no network calls are made.""", """No customer data leaves the device in the default Free (browser voice + AI off) mode.
+
+## Milestone 5 — voice, speech output & BYOK AI
+
+The default **Free** mode stays on-device: browser `SpeechRecognition` for input and rule-based Hinglish intent. Optional cloud engines use the shopkeeper's own key and are stored only in this browser under `bol-khata-oc:settings` (never committed or sent anywhere except the chosen provider).
+
+### Providers
+
+| Provider | Speech | Intent / AI | Audio |
+| --- | --- | --- | --- |
+| Browser voice | Web Speech API (free, no key) | — | — |
+| Groq | `whisper-large-v3` | `openai/gpt-oss-120b` | webm |
+| Google Gemini | `gemini-3.5-flash-lite` | `gemini-3.5-flash-lite` | wav |
+| OpenAI | `gpt-4o-mini-transcribe` | `gpt-4o-mini` | webm |
+| OpenCode Go | `gemini-4-argon` | `deepseek-v4.1-flash` | wav |
+
+Spoken replies (success sheet **Listen**, reports **Listen**) always use browser `speechSynthesis`; OpenCode Go has no TTS model.
+
+### Settings
+
+Open **Settings → Voice & AI** to pick:
+
+- **Free** — browser voice, AI off (default).
+- **Smart** — one cloud provider for both speech and AI.
+- **Custom** — separate speech engine and AI understanding, with optional model overrides.
+
+Each cloud card stores its key locally after **Save & test** (`GET /models`). Keys are masked in the UI (`gsk_…3456`). AI intent fallback only runs when a provider is enabled with a key and the rule engine cannot resolve the sentence; clear rejections (multiple customers, invalid amount, empty) are never overridden.
+
+### Local OpenCode Go proxy
+
+OpenCode's inference endpoint does not send CORS headers, so the app talks to a tiny local proxy:
+
+```bash
+# Either set the key for this command...
+OPENCODE_API_KEY=your_key_here npm run opencode-proxy
+
+# ...or store it once in ~/.config/bolkhata-og/keys.env:
+# OPENCODE_API_KEY=your_key_here
+npm run opencode-proxy
+```
+
+The proxy listens on `http://127.0.0.1:8787/v1` (override with `OPENCODE_PROXY_PORT`), forwards `/v1/models` and `/v1/chat/completions` to `https://opencode.ai/inference/go/openai/v1`, adds CORS + stable `x-opencode-session`, and never prints the key. In the app's Voice & AI settings, the OpenCode Go card has a **Proxy URL** field (default `http://127.0.0.1:8787/v1`). `GET /health` reports `{ok, upstream, hasKey, session}`.""")
+p.write_text(s)
+PY
+npm run check 2>&1 | tail -12
+89  lib/providers/prompts.js
+    235  lib/report.js
+    160  lib/settings.js
+    189  lib/speech/recognize.js
+    410  lib/speech/recorder.js
+    107  lib/speech/speak.js
+   3155  styles/app.css
+    197  styles/tokens.css
+     97  sw.js
+  11785  total
+
+All checks passed.
+[0m
+[0m$ [0mpython3 - <<'PY'
+for mod in ['websocket','selenium','playwright','pyppeteer','requests']:
+    try:
+        __import__(mod)
+        print(mod,'yes')
+    except Exception as e:
+        print(mod,'no')
+PY
+which chromedriver google-chrome-stable chromium 2>/dev/null; google-chrome --version
+websocket no
+selenium no
+playwright no
+pyppeteer no
+requests yes
+/usr/bin/google-chrome-stable
+Google Chrome 159.0.8154.112
+[0m
+[0m$ [0mnode --experimental-websocket -e "console.log(typeof WebSocket)" 2>&1 | head
+function
+[0m
+[0m$ [0mcat > /tmp/ocdata/opencode/smoke-m5.mjs <<'EOF'
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const REPO = '/home/debasishdash/Bolkhata-OpenCode';
+const PORT = 3141;
+const CDP_PORT = 9333;
+const BASE = `http://127.0.0.1:${PORT}/`;
+const CHROME = '/usr/bin/google-chrome';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitHttp(url) {
+  for (let i = 0; i < 80; i += 1) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return res;
+    } catch {}
+    await sleep(100);
+  }
+  throw new Error(`timeout waiting for ${url}`);
+}
+
+class CDP {
+  constructor(url) {
+    this.ws = new WebSocket(url);
+    this.nextId = 1;
+    this.pending = new Map();
+    this.events = [];
+    this.consoleErrors = [];
+    this.ready = new Promise((resolve, reject) => {
+      this.ws.addEventListener('open', () => resolve());
+      this.ws.addEventListener('error', (e) => reject(new Error('ws error')));
+    });
+    this.ws.addEventListener('message', (event) => {
+      let msg;
+      try { msg = JSON.parse(String(event.data)); } catch { return; }
+      if (msg.id) {
+        const p = this.pending.get(msg.id);
+        if (!p) return;
+        this.pending.delete(msg.id);
+        if (msg.error) p.reject(new Error(`${msg.error.message || 'CDP error'}`));
+        else p.resolve(msg.result);
+        return;
+      }
+      this.events.push(msg);
+      if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+        this.consoleErrors.push(`console.error: ${(msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ')}`);
+      }
+      if (msg.method === 'Runtime.exceptionThrown') {
+        const d = msg.params.exceptionDetails;
+        this.consoleErrors.push(`exception: ${d.text} ${d.exception?.description || ''}`);
+      }
+      if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
+        this.consoleErrors.push(`log: ${msg.params.entry.text}`);
+      }
+    });
+  }
+  async connect() { await this.ready; return this; }
+  send(method, params = {}) {
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  async eval(expression) {
+    const res = await this.send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+      userGesture: true
+    });
+    if (res.exceptionDetails) {
+      throw new Error(`eval failed: ${res.exceptionDetails.text} ${res.exceptionDetails.exception?.description || ''}`);
+    }
+    return res.result?.value;
+  }
+  close() { try { this.ws.close(); } catch {} }
+}
+
+async function pollEval(cdp, expression, label, timeoutMs = 8000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const value = await cdp.eval(expression);
+    if (value) return value;
+    await sleep(80);
+  }
+  throw new Error(`timeout waiting for ${label}`);
+}
+
+const results = [];
+function check(name, ok, detail = '') {
+  results.push({ name, ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`);
+  if (!ok) throw new Error(`Smoke check failed: ${name} ${detail}`);
+}
+
+const server = spawn(process.execPath, ['scripts/serve.mjs'], {
+  cwd: REPO,
+  env: { ...process.env, PORT: String(PORT) },
+  stdio: ['ignore', 'pipe', 'pipe']
+});
+server.stdout.on('data', () => {});
+server.stderr.on('data', (d) => process.stderr.write(d));
+
+const profile = await mkdtemp(path.join(tmpdir(), 'bolkhata-smoke-'));
+let chrome;
+let cdp;
+try {
+  await waitHttp(BASE);
+  chrome = spawn(CHROME, [
+    '--headless=new',
+    '--no-sandbox',
+    '--disable-gpu',
+    '--disable-dev-shm-usage',
+    `--remote-debugging-port=${CDP_PORT}`,
+    `--user-data-dir=${profile}`,
+    'about:blank'
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  chrome.stderr.on('data', () => {});
+
+  const listRes = await waitHttp(`http://127.0.0.1:${CDP_PORT}/json/list`);
+  let targets = await listRes.json();
+  for (let i = 0; i < 50 && !targets.some((t) => t.type === 'page'); i += 1) {
+    await sleep(100);
+    targets = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`)).json();
+  }
+  const page = targets.find((t) => t.type === 'page');
+  if (!page) throw new Error('No page target');
+  cdp = await new CDP(page.webSocketDebuggerUrl).connect();
+  await cdp.send('Page.enable');
+  await cdp.send('Runtime.enable');
+  await cdp.send('Log.enable');
+  await cdp.send('Network.enable');
+
+  const mockSr = `
+    (() => {
+      class MockSpeechRecognition {
+        constructor() {
+          this.continuous = false;
+          this.interimResults = true;
+          this.maxAlternatives = 1;
+          this.lang = 'hi-IN';
+          this.onresult = null;
+          this.onerror = null;
+          this.onend = null;
+          this.onstart = null;
+          window.__mockRecognitionCreated = (window.__mockRecognitionCreated || 0) + 1;
+        }
+        start() {
+          window.__mockRecognitionStarted = (window.__mockRecognitionStarted || 0) + 1;
+          if (this.onstart) this.onstart();
+        }
+        stop() {
+          window.__mockRecognitionStopped = (window.__mockRecognitionStopped || 0) + 1;
+          const result = [{ transcript: 'Sita ko 75 udhaar' }];
+          result.isFinal = true;
+          const event = { resultIndex: 0, results: [result] };
+          if (this.onresult) this.onresult(event);
+          setTimeout(() => { if (this.onend) this.onend(); }, 15);
+        }
+        abort() {
+          if (this.onerror) this.onerror({ error: 'aborted' });
+          const end = this.onend;
+          this.onend = null;
+          if (end) end();
+        }
+      }
+      window.SpeechRecognition = MockSpeechRecognition;
+      window.webkitSpeechRecognition = MockSpeechRecognition;
+      window.__speakCalls = [];
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) { this.text = text; this.lang = ''; }
+      };
+      window.speechSynthesis = {
+        cancel() {},
+        getVoices() { return [{ lang: 'hi-IN', name: 'Mock Hindi' }, { lang: 'en-IN', name: 'Mock English' }]; },
+        addEventListener() {},
+        speak(u) { window.__speakCalls.push({ text: u.text, lang: u.lang }); setTimeout(() => { if (u.onend) u.onend(); }, 0); }
+      };
+    })();
+  `;
+  await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: mockSr });
+  await cdp.send('Page.navigate', { url: BASE });
+
+  await pollEval(cdp, `document.getElementById('statusText') && document.getElementById('statusText').textContent.includes('ब्राउज़र आवाज़')`, 'app boot');
+
+  /* ---------- scenario 1: typed flow ---------- */
+  await cdp.eval(`
+    (() => {
+      document.querySelector('[data-nav="type"]').click();
+      const input = document.getElementById('text');
+      input.value = 'Ramesh ko 500 udhaar chini';
+      document.getElementById('typingForm').requestSubmit();
+      return true;
+    })()
+  `);
+  await pollEval(cdp, `!document.getElementById('sheet').hidden && document.getElementById('sheet').textContent.includes('Ramesh') && document.getElementById('sheet').textContent.includes('₹500')`, 'typed confirm sheet');
+  check('typed flow opens confirm sheet', true);
+  await cdp.eval(`document.querySelector('[data-action="create"]').click()`);
+  await pollEval(cdp, `!document.getElementById('sheet').hidden && document.getElementById('sheet').textContent.includes('सेव हुआ')`, 'typed success');
+  const typedState = await cdp.eval(`({
+    total: document.getElementById('total').textContent,
+    customers: document.getElementById('customerCount').textContent,
+    list: document.getElementById('customers').textContent
+  })`);
+  check('typed save updates total and customer', typedState.total.includes('₹500') && typedState.customers === '1' && typedState.list.includes('Ramesh'), JSON.stringify(typedState));
+
+  /* ---------- reset browser data for scenario 2 ---------- */
+  await cdp.eval(`
+    (async () => {
+      try { localStorage.removeItem('bol-khata-oc:settings'); localStorage.removeItem('bol-khata-oc:automation'); localStorage.removeItem('bol-khata-oc:lang'); localStorage.removeItem('bol-khata-oc:sort'); } catch {}
+      await new Promise((resolve) => {
+        const req = indexedDB.open('bol-khata-oc');
+        req.onerror = () => resolve();
+        req.onsuccess = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('customers') || !db.objectStoreNames.contains('txns')) { db.close(); resolve(); return; }
+          const tx = db.transaction(['customers', 'txns'], 'readwrite');
+          tx.objectStore('customers').clear();
+          tx.objectStore('txns').clear();
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); resolve(); };
+        };
+      });
+      return true;
+    })()
+  `);
+  await cdp.send('Page.navigate', { url: BASE });
+  await pollEval(cdp, `document.getElementById('statusText') && document.getElementById('statusText').textContent.includes('ब्राउज़र आवाज़')`, 'boot after reset');
+  await pollEval(cdp, `document.getElementById('customerCount').textContent === '0'`, 'empty ledger after reset');
+
+  /* ---------- scenario 2: hold-to-talk with mocked browser STT ---------- */
+  const micStarted = await cdp.eval(`
+    (async () => {
+      const mic = document.getElementById('mic');
+      mic.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse' }));
+      await new Promise((r) => setTimeout(r, 420));
+      const overlayVisible = !document.getElementById('voiceOverlay').hidden;
+      const overlayText = document.getElementById('voiceOverlay').textContent;
+      mic.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse' }));
+      return {
+        overlayVisible,
+        overlayText,
+        recognitionStarted: window.__mockRecognitionStarted || 0,
+        listeningClass: mic.classList.contains('is-listening')
+      };
+    })()
+  `);
+  check('hold-to-talk starts mock browser recognition and overlay', micStarted.recognitionStarted === 1 && micStarted.overlayVisible && micStarted.listeningClass && micStarted.overlayText.includes('सुन रहे हैं'), JSON.stringify(micStarted));
+
+  await pollEval(cdp, `!document.getElementById('sheet').hidden && document.getElementById('sheet').textContent.includes('Sita') && document.getElementById('sheet').textContent.includes('₹75')`, 'voice confirm sheet');
+  check('voice transcript opens confirm sheet for Sita ₹75', true);
+  await cdp.eval(`document.querySelector('[data-action="create"]').click()`);
+  await pollEval(cdp, `!document.getElementById('sheet').hidden && document.getElementById('sheet').textContent.includes('सेव हुआ')`, 'voice success');
+  const voiceState = await cdp.eval(`(async () => {
+    const txns = await new Promise((resolve) => {
+      const req = indexedDB.open('bol-khata-oc');
+      req.onerror = () => resolve([]);
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('txns', 'readonly');
+        const all = tx.objectStore('txns').getAll();
+        all.onsuccess = () => { db.close(); resolve(all.result || []); };
+        all.onerror = () => { db.close(); resolve([]); };
+      };
+    });
+    return {
+      total: document.getElementById('total').textContent,
+      customers: document.getElementById('customerCount').textContent,
+      list: document.getElementById('customers').textContent,
+      txnSources: txns.map((t) => t.source),
+      txnAmounts: txns.map((t) => t.amount)
+    };
+  })()`);
+  check('voice save creates Sita credit ₹75 tracked as voice', voiceState.total.includes('₹75') && voiceState.customers === '1' && voiceState.list.includes('Sita') && voiceState.txnSources.includes('voice') && voiceState.txnAmounts.includes(75), JSON.stringify(voiceState));
+
+  // Success sheet Listen uses speechSynthesis
+  await cdp.eval(`document.querySelector('[data-action="listen-success"]')?.click()`);
+  await sleep(80);
+  const speakCalls = await cdp.eval(`window.__speakCalls || []`);
+  check('success Listen speaks bilingual confirmation', speakCalls.length >= 1 && /उधार सेव हुआ/.test(speakCalls[0].text) && /Credit saved/.test(speakCalls[0].text), JSON.stringify(speakCalls));
+
+  /* ---------- scenario 3: settings Voice & AI + mock OpenCode proxy network ---------- */
+  await cdp.eval(`
+    (() => {
+      document.querySelector('#sheet [data-close]')?.click();
+      document.querySelector('[data-nav="settings"]').click();
+      return true;
+    })()
+  `);
+  await pollEval(cdp, `document.querySelector('[data-action="open-voice-settings"]') !== null`, 'settings root');
+  await cdp.eval(`document.querySelector('[data-action="open-voice-settings"]').click()`);
+  await pollEval(cdp, `document.querySelector('[data-provider-card="opencode"]') !== null && document.querySelector('[data-opencode-base]') !== null`, 'voice settings page');
+  const settingsUi = await cdp.eval(`({
+    title: document.getElementById('screen-settings').textContent,
+    proxyUrl: document.querySelector('[data-opencode-base]').value,
+    cards: Array.from(document.querySelectorAll('[data-provider-card]')).map((n) => n.dataset.providerCard),
+    modes: Array.from(document.querySelectorAll('[data-voice-mode]')).map((n) => n.dataset.voiceMode)
+  })`);
+  check('Voice & AI renders all cloud cards and OpenCode proxy URL', settingsUi.cards.join(',') === 'groq,gemini,openai,opencode' && settingsUi.proxyUrl === 'http://127.0.0.1:8787/v1' && settingsUi.modes.includes('free') && settingsUi.modes.includes('smart') && settingsUi.modes.includes('custom'), JSON.stringify(settingsUi));
+
+  // Mock OpenCode proxy network response for /v1/models
+  await cdp.eval(`
+    (() => {
+      const originalFetch = window.fetch.bind(window);
+      window.__providerFetchCalls = [];
+      window.fetch = async (url, init = {}) => {
+        const textUrl = String(url);
+        window.__providerFetchCalls.push({ url: textUrl, method: init.method || 'GET', headers: init.headers || {} });
+        if (textUrl.endsWith('/v1/models')) {
+          return new Response(JSON.stringify({ data: [{ id: 'gemini-4-argon' }, { id: 'deepseek-v4.1-flash' }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+        }
+        return originalFetch(url, init);
+      };
+      const input = document.querySelector('[data-provider-key="opencode"]');
+      input.value = 'proxy-token';
+      document.querySelector('[data-action="test-provider"][data-provider="opencode"]').click();
+      return true;
+    })()
+  `);
+  await pollEval(cdp, `document.querySelector('[data-provider-status="opencode"]') && document.querySelector('[data-provider-status="opencode"]').textContent.includes('कुंजी चल रही है')`, 'opencode key test');
+  const providerTest = await cdp.eval(`({
+    status: document.querySelector('[data-provider-status="opencode"]').textContent,
+    fetchCalls: window.__providerFetchCalls,
+    settings: JSON.parse(localStorage.getItem('bol-khata-oc:settings'))
+  })`);
+  check('OpenCode Save & test calls proxy /v1/models and saves key/models', providerTest.fetchCalls.length === 1 && providerTest.fetchCalls[0].url === 'http://127.0.0.1:8787/v1/models' && providerTest.settings.keys.opencode === 'proxy-token' && providerTest.settings.models.opencode.stt === 'gemini-4-argon' && providerTest.settings.models.opencode.intent === 'deepseek-v4.1-flash', JSON.stringify(providerTest));
+
+  await cdp.eval(`document.querySelector('[data-voice-mode="smart"]').click()`);
+  await pollEval(cdp, `JSON.parse(localStorage.getItem('bol-khata-oc:settings')).stt === 'opencode' && JSON.parse(localStorage.getItem('bol-khata-oc:settings')).intent === 'opencode'`, 'smart mode persisted');
+  const smartState = await cdp.eval(`({
+    statusHi: document.getElementById('statusText').textContent,
+    statusEn: document.getElementById('statusTextEn').textContent,
+    settings: JSON.parse(localStorage.getItem('bol-khata-oc:settings'))
+  })`);
+  check('Smart mode selects keyed OpenCode and updates status pill', smartState.statusHi.includes('OpenCode Go') && smartState.statusEn.includes('OpenCode Go') && smartState.settings.stt === 'opencode' && smartState.settings.intent === 'opencode', JSON.stringify(smartState));
+
+  // Free mode persists and updates status pill
+  await cdp.eval(`document.querySelector('[data-voice-mode="free"]').click()`);
+  await pollEval(cdp, `JSON.parse(localStorage.getItem('bol-khata-oc:settings')).stt === 'browser' && JSON.parse(localStorage.getItem('bol-khata-oc:settings')).intent === 'off'`, 'free mode persisted');
+  const freeState = await cdp.eval(`({
+    statusHi: document.getElementById('statusText').textContent,
+    statusEn: document.getElementById('statusTextEn').textContent,
+    settings: JSON.parse(localStorage.getItem('bol-khata-oc:settings'))
+  })`);
+  check('Free mode restores browser voice + AI off in status pill', freeState.settings.stt === 'browser' && freeState.settings.intent === 'off' && freeState.statusHi.includes('ब्राउज़र आवाज़') && freeState.statusEn.includes('Browser voice'), JSON.stringify(freeState));
+
+  // Check console errors collected so far
+  await sleep(100);
+  const errors = cdp.consoleErrors.slice();
+  check('no console errors during smoke', errors.length === 0, errors.join(' | '));
+
+  console.log('\nSMOKE SUMMARY');
+  for (const r of results) console.log(`- ${r.ok ? 'OK' : 'FAIL'} ${r.name}`);
+} finally {
+  try { cdp?.close(); } catch {}
+  try { chrome?.kill('SIGKILL'); } catch {}
+  try { server.kill('SIGKILL'); } catch {}
+  await sleep(150);
+  try { await rm(profile, { recursive: true, force: true }); } catch {}
+}
+EOF
+node --experimental-websocket /tmp/ocdata/opencode/smoke-m5.mjs
+PASS typed flow opens confirm sheet
+PASS typed save updates total and customer — {"total":"₹500","customers":"1","list":"\n      \n        R\n        \n          Ramesh\n          आज · chini\n        \n        \n          ₹500\n          बाकी\n        \n        \n      "}
+PASS hold-to-talk starts mock browser recognition and overlay — {"overlayVisible":true,"overlayText":"\n    \n      \n      Browser voice\n      सुन रहे हैं…\n      बोलिए, छोड़ने पर ख़त्म होगा\n      आपकी बात यहाँ दिखेगी…\n      \n      रद्द करें\n    ","recognitionStarted":1,"listeningClass":true}
+PASS voice transcript opens confirm sheet for Sita ₹75
+PASS voice save creates Sita credit ₹75 tracked as voice — {"total":"₹75","customers":"1","list":"\n      \n        S\n        \n          Sita\n          आज\n        \n        \n          ₹75\n          बाकी\n        \n        \n      ","txnSources":["voice"],"txnAmounts":[75]}
+FAIL success Listen speaks bilingual confirmation — []
+file:///tmp/ocdata/opencode/smoke-m5.mjs:97
+  if (!ok) throw new Error(`Smoke check failed: ${name} ${detail}`);
+                 ^
+
+Error: Smoke check failed: success Listen speaks bilingual confirmation []
+    at check (file:///tmp/ocdata/opencode/smoke-m5.mjs:97:18)
+    at file:///tmp/ocdata/opencode/smoke-m5.mjs:284:3
+
+Node.js v20.20.2
+[0m
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('/tmp/ocdata/opencode/smoke-m5.mjs')
+s=p.read_text()
+old="""      window.__speakCalls = [];
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) { this.text = text; this.lang = ''; }
+      };
+      window.speechSynthesis = {
+        cancel() {},
+        getVoices() { return [{ lang: 'hi-IN', name: 'Mock Hindi' }, { lang: 'en-IN', name: 'Mock English' }]; },
+        addEventListener() {},
+        speak(u) { window.__speakCalls.push({ text: u.text, lang: u.lang }); setTimeout(() => { if (u.onend) u.onend(); }, 0); }
+      };"""
+new="""      window.__speakCalls = [];
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+        configurable: true,
+        writable: true,
+        value: class {
+          constructor(text) { this.text = text; this.lang = ''; }
+        }
+      });
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: {
+          cancel() {},
+          getVoices() { return [{ lang: 'hi-IN', name: 'Mock Hindi' }, { lang: 'en-IN', name: 'Mock English' }]; },
+          addEventListener() {},
+          speak(u) { window.__speakCalls.push({ text: u.text, lang: u.lang }); setTimeout(() => { if (u.onend) u.onend(); }, 0); }
+        }
+      });"""
+assert old in s
+s=s.replace(old,new)
+p.write_text(s)
+PY
+node --experimental-websocket /tmp/ocdata/opencode/smoke-m5.mjs
+PASS typed flow opens confirm sheet
+PASS typed save updates total and customer — {"total":"₹500","customers":"1","list":"\n      \n        R\n        \n          Ramesh\n          आज · chini\n        \n        \n          ₹500\n          बाकी\n        \n        \n      "}
+PASS hold-to-talk starts mock browser recognition and overlay — {"overlayVisible":true,"overlayText":"\n    \n      \n      Browser voice\n      सुन रहे हैं…\n      बोलिए, छोड़ने पर ख़त्म होगा\n      आपकी बात यहाँ दिखेगी…\n      \n      रद्द करें\n    ","recognitionStarted":1,"listeningClass":true}
+PASS voice transcript opens confirm sheet for Sita ₹75
+PASS voice save creates Sita credit ₹75 tracked as voice — {"total":"₹75","customers":"1","list":"\n      \n        S\n        \n          Sita\n          आज\n        \n        \n          ₹75\n          बाकी\n        \n        \n      ","txnSources":["voice"],"txnAmounts":[75]}
+PASS success Listen speaks bilingual confirmation — [{"text":"उधार सेव हुआ। Sita, 75 रुपये। Credit saved. Sita, 75 rupees.","lang":"hi-IN"}]
+PASS Voice & AI renders all cloud cards and OpenCode proxy URL — {"title":"\n    \n      वापस\n    \n    \n      आवाज़ और AI Voice & AI\n      आवाज़ और AI\n      भाषा, आवाज़ और अपनी AI कुंजी चुनें।\n    \n\n    \n      \n        अभी चालू\n        फ़्री\n      \n      \n        आवाज़\n        ब्राउज़र आवाज़\n      \n      \n        AI समझ\n        बंद\n      \n      \n    \n\n    \n      मोड · अभी चालू\n      \n    \n      फ़्री\n      ब्राउज़र आवाज़ और कोई AI नहीं। सब कुछ फ़ोन में।\n    \n    \n      स्मार्ट\n      एक क्लाउड प्रोवाइडर से आवाज़ और AI दोनों।\n    \n    \n      कस्टम\n      आवाज़ और AI के लिए अलग-अलग इंजन चुनें।\n    \n    \n\n    \n\n    \n      \n        क्लाउड प्रोवाइडर\n      \n      \n    \n      \n        \n          Groq\n          Fast cloud Whisper speech and JSON intent with your Groq key.\n        \n      \n      \n        API कुंजी\n        \n          \n          \n        \n      \n      \n        अभी कोई कुंजी नहीं\n        कुंजी लें\n      \n      \n      \n        सेव और जाँचें\n        हटाएँ\n      \n      \n      Groq Console से मुफ़्त कुंजी बनाएँ।\n    \n    \n      \n        \n          Google Gemini\n          Gemini audio understanding and JSON intent with a free AI Studio key.\n        \n      \n      \n        API कुंजी\n        \n          \n          \n        \n      \n      \n        अभी कोई कुंजी नहीं\n        कुंजी लें\n      \n      \n      \n        सेव और जाँचें\n        हटाएँ\n      \n      \n      Google AI Studio से मुफ़्त कुंजी बनाएँ।\n    \n    \n      \n        \n          OpenAI\n          OpenAI speech transcription and small-model intent parsing.\n        \n      \n      \n        API कुंजी\n        \n          \n          \n        \n      \n      \n        अभी कोई कुंजी नहीं\n        कुंजी लें\n      \n      \n      \n        सेव और जाँचें\n        हटाएँ\n      \n      \n      OpenAI प्लेटफ़ॉर्म से कुंजी बनाएँ।\n    \n    \n      \n        \n          OpenCode Go\n          Talks to the local OpenCode proxy (npm run opencode-proxy). Spoken replies use browser voice.\n        \n      \n      \n        API कुंजी\n        \n          \n          \n        \n      \n      \n        अभी कोई कुंजी नहीं\n        कुंजी लें\n      \n      \n        प्रॉक्सी URL\n        \n      \n      टर्मिनल में चलाएँ: npm run opencode-proxy\n      \n        सेव और जाँचें\n        हटाएँ\n      \n      \n      लोकल प्रॉक्सी चलाएँ: npm run opencode-proxy\n    \n    \n\n    अपनी कुंजी सिर्फ़ इसी फ़ोन में रखी जाती है।आपका डेटा इसी फ़ोन में रहता है।","proxyUrl":"http://127.0.0.1:8787/v1","cards":["groq","gemini","openai","opencode"],"modes":["free","smart","custom"]}
+PASS OpenCode Save & test calls proxy /v1/models and saves key/models — {"status":"\n        ✓ कुंजी चल रही है · 2 मॉडल\n        चुने मॉडल: gemini-4-argon / deepseek-v4.1-flash\n      ","fetchCalls":[{"url":"http://127.0.0.1:8787/v1/models","method":"GET","headers":{"Accept":"application/json","x-opencode-session":"ses_6fc860d30a434b0b99d88f1d","Authorization":"Bearer proxy-token"}}],"settings":{"version":1,"stt":"browser","intent":"off","automation":"manual","reportPhone":"","opencodeBase":"http://127.0.0.1:8787/v1","keys":{"opencode":"proxy-token"},"models":{"opencode":{"stt":"gemini-4-argon","intent":"deepseek-v4.1-flash"}}}}
+PASS Smart mode selects keyed OpenCode and updates status pill — {"statusHi":"आवाज़: OpenCode Go · AI: OpenCode Go · मैनुअल","statusEn":"Voice: OpenCode Go · AI: OpenCode Go · Manual","settings":{"version":1,"stt":"opencode","intent":"opencode","automation":"manual","reportPhone":"","opencodeBase":"http://127.0.0.1:8787/v1","keys":{"opencode":"proxy-token"},"models":{"opencode":{"stt":"gemini-4-argon","intent":"deepseek-v4.1-flash"}}}}
+PASS Free mode restores browser voice + AI off in status pill — {"statusHi":"आवाज़: ब्राउज़र आवाज़ · AI: बंद · मैनुअल","statusEn":"Voice: Browser voice · AI: Off · Manual","settings":{"version":1,"stt":"browser","intent":"off","automation":"manual","reportPhone":"","opencodeBase":"http://127.0.0.1:8787/v1","keys":{"opencode":"proxy-token"},"models":{"opencode":{"stt":"gemini-4-argon","intent":"deepseek-v4.1-flash"}}}}
+PASS no console errors during smoke
+
+SMOKE SUMMARY
+- OK typed flow opens confirm sheet
+- OK typed save updates total and customer
+- OK hold-to-talk starts mock browser recognition and overlay
+- OK voice transcript opens confirm sheet for Sita ₹75
+- OK voice save creates Sita credit ₹75 tracked as voice
+- OK success Listen speaks bilingual confirmation
+- OK Voice & AI renders all cloud cards and OpenCode proxy URL
+- OK OpenCode Save & test calls proxy /v1/models and saves key/models
+- OK Smart mode selects keyed OpenCode and updates status pill
+- OK Free mode restores browser voice + AI off in status pill
+- OK no console errors during smoke
+[0m
+[0m$ [0mnode - <<'EOF'
+const { spawn } = require('node:child_process');
+const p = spawn(process.execPath, ['scripts/opencode-proxy.mjs'], { cwd: '/home/debasishdash/Bolkhata-OpenCode', env: { ...process.env, OPENCODE_PROXY_PORT: '8799', OPENCODE_API_KEY: '' }, stdio: ['ignore','pipe','pipe'] });
+let out=''; p.stdout.on('data', d=>out+=d);
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  for(let i=0;i<40;i++){ try{ const r=await fetch('http://127.0.0.1:8799/health'); if(r.ok){ const j=await r.json(); console.log('health', j.ok, j.hasKey, /^ses_/.test(j.session), j.upstream); break; } }catch{} await wait(50); }
+  const opt = await fetch('http://127.0.0.1:8799/v1/chat/completions', { method:'OPTIONS' });
+  console.log('options', opt.status, opt.headers.get('access-control-allow-origin'), opt.headers.get('access-control-allow-headers'));
+  const nf = await fetch('http://127.0.0.1:8799/nope');
+  console.log('404', nf.status, (await nf.json()).error.message.slice(0,30));
+  const bad = await fetch('http://127.0.0.1:8799/v1/chat/completions', { method:'POST', body:'not-json', headers:{'content-type':'application/json'} });
+  console.log('badjson', bad.status);
+  console.log('no key leaked', !out.includes('key='));
+  p.kill('SIGKILL');
+})();
+EOF
+health true true true https://opencode.ai/inference/go/openai/v1
+options 204 * Authorization, Content-Type, x-opencode-session
+404 404 Route not found. Try /health, 
+badjson 400
+no key leaked true
+[0m
+[0m$ [0mgit status --short && git diff --stat
+M README.md
+ M app/main.js
+ M app/state.js
+ M index.html
+ M lib/i18n.js
+ M package.json
+ M scripts/check.mjs
+ M styles/app.css
+ M sw.js
+?? app/decide.js
+?? app/ui-data.js
+?? app/voice.js
+?? lib/intent/
+?? lib/providers/
+?? lib/settings.js
+?? lib/speech/
+?? prompts/03-intent.md
+?? prompts/04-ui-flows.md
+?? prompts/05-voice-ai.md
+?? scripts/opencode-proxy.mjs
+?? tests/unit/decide.test.js
+?? tests/unit/intent.test.js
+?? tests/unit/provider-impl.test.js
+?? tests/unit/providers.test.js
+?? tests/unit/settings.test.js
+?? tests/unit/ui-data.test.js
+?? tests/unit/voice.test.js
+ README.md         |   45 +-
+ app/main.js       | 2606 +++++++++++++++++++++++++++++++++++++++++++++++++----
+ app/state.js      |   21 +-
+ index.html        |   79 +-
+ lib/i18n.js       |  192 +++-
+ package.json      |    3 +-
+ scripts/check.mjs |    9 +
+ styles/app.css    | 1300 ++++++++++++++++++++++++++
+ sw.js             |   18 +-
+ 9 files changed, 4033 insertions(+), 240 deletions(-)
+[0m
+[0m$ [0mnpm test 2>&1 | tail -12 && npm run check 2>&1 | tail -8
+---
+  duration_ms: 0.353205
+  ...
+1..117
+# tests 117
+# suites 0
+# pass 117
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 225.389314
+    410  lib/speech/recorder.js
+    107  lib/speech/speak.js
+   3155  styles/app.css
+    197  styles/tokens.css
+     97  sw.js
+  11785  total
+
+All checks passed.
+[0m
+Milestone 5 complete.
+
+**Voice / AI architecture**
+- `lib/settings.js`: persisted `bol-khata-oc:settings` with defaults, corrupt-data tolerance, legacy automation migration, key/model lookup and masking.
+- `lib/providers/`: shared HTTP error mapping + tolerant JSON parsing, prompt builders, Groq/OpenAI factory, Gemini `generateContent`, OpenCode Go proxy client, browser free recognizer, provider resolution/fallback chains.
+- `lib/speech/`: browser TTS (`speak.js`), Web Speech recognition wrapper (`recognize.js`), MediaRecorder + WAV conversion/encoder (`recorder.js`).
+- `app/voice.js`: hold/tap voice controller with cloud recording, WAV conversion, browser fallback, timeouts, cancellation and engine info.
+- `app/main.js`: real mic interaction, listening overlay, engine/AI status pill, AI fallback only where useful, success/report speech, full Voice & AI settings page, preserved automation/theme/language/backup flows.
+
+**Providers**
+- Browser voice — free, STT only, default
+- Groq — `whisper-large-v3` / `openai/gpt-oss-120b`
+- Google Gemini — `gemini-3.5-flash-lite` for both
+- OpenAI — `gpt-4o-mini-transcribe` / `gpt-4o-mini`
+- OpenCode Go — `gemini-4-argon` + `deepseek-v4.1-flash` via local proxy; replies still use browser `speechSynthesis`.
+
+**OpenCode proxy**
+- `scripts/opencode-proxy.mjs`, run with `npm run opencode-proxy`.
+- Listens on `127.0.0.1:8787`, upstream `https://opencode.ai/inference/go/openai/v1`, reads `OPENCODE_API_KEY` from env or `~/.config/bolkhata-og/keys.env`, adds CORS/stable `x-opencode-session`, handles `/health`, `/v1/models`, `/v1/chat/completions`, 30 MB body limit and helpful JSON errors. Documented in README + Settings card (proxy URL default `http://127.0.0.1:8787/v1`).
+
+**Verification**
+- `npm test`: **117 pass, 0 fail** (85 existing + 32 new settings/provider/voice tests).
+- `npm run check`: **all checks passed**.
+- Headless Chrome smoke via `scripts/serve.mjs`: **11/11 pass** — typed flow, mocked hold-to-talk browser voice “Sita ko 75 udhaar” → confirm → save → ₹75/Sita/voice source, success Listen TTS, Voice & AI cards + OpenCode proxy URL, mocked OpenCode Save & test, Smart→OpenCode status pill, Free status reset, zero console errors.
+- Proxy smoke: health/CORS/OPTIONS/invalid JSON checks passed.
+
+**Still left**
+Bank PDF/CSV import, paper ledger scan, voice guard, typing fallback, login/app lock, and Android APK packaging.

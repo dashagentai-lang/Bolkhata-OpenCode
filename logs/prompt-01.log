@@ -1,0 +1,445 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m
+[0m$ [0mls -la && git status --short 2>/dev/null | head -20
+total 16
+drwxrwxr-x  4 debasishdash debasishdash 4096 Dec 31 10:31 .
+drwxr-x--- 68 debasishdash debasishdash 4096 Dec 31 10:31 ..
+drwxrwxr-x  7 debasishdash debasishdash 4096 Dec 31 10:31 .git
+drwxrwxr-x  2 debasishdash debasishdash 4096 Dec 31 10:31 prompts
+?? prompts/
+[0m
+[0m$ [0mls -la prompts && node --version
+total 16
+drwxrwxr-x 2 debasishdash debasishdash 4096 Dec 31 10:31 .
+drwxrwxr-x 4 debasishdash debasishdash 4096 Dec 31 10:31 ..
+-rw-rw-r-- 1 debasishdash debasishdash 5914 Dec 31 10:31 01-scaffold.md
+v20.20.2
+[0m
+[0m$ [0mgrep -nE "gsk_|sk-|AIza|BEGIN PRIVATE" prompts/01-scaffold.md | head
+34:11. **scripts/check.mjs** — sanity check: verifies required delivery files exist, rejects obvious secret patterns (e.g. `gsk_`, `sk-`, `AIza`, `-----BEGIN PRIVATE KEY-----`) in tracked source, counts lines of app code, exits 1 on problems.
+[0m
+[0m# [0mTodos
+[•] Create package.json, tests and core app modules (icons, appearance, main)
+[ ] Build index.html shell with accessible bilingual markup
+[ ] Write design system styles (tokens.css, app.css)
+[ ] Add PWA assets (icon.svg, manifest, sw.js), scripts, README
+[ ] Run check, unit tests, and verify server responses
+[0m
+[0m$ [0mmkdir -p app styles icons scripts tests/unit
+(no output)
+[0m
+Next I'll create the project directory structure (app, styles, icons, scripts, tests/unit) to hold the Milestone 1 files.
+[0m← [0mWrite package.json
+Wrote file successfully.
+[0m
+[0m← [0mWrite tests/unit/icons.test.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite app/appearance.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite app/icons.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite index.html
+Wrote file successfully.
+[0m
+[0m← [0mWrite styles/tokens.css
+Wrote file successfully.
+[0m
+[0m← [0mWrite styles/app.css
+Wrote file successfully.
+[0m
+[0m← [0mWrite app/main.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite icons/icon.svg
+Wrote file successfully.
+[0m
+[0m← [0mWrite manifest.webmanifest
+Wrote file successfully.
+[0m
+[0m← [0mWrite sw.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite scripts/serve.mjs
+Wrote file successfully.
+[0m
+[0m← [0mWrite scripts/check.mjs
+Wrote file successfully.
+[0m
+[0m← [0mWrite README.md
+Wrote file successfully.
+[0m
+[0m$ [0mnpm run check && npm test
+> bol-khata-opencode@1.0.0 check
+> node scripts/check.mjs
+
+Bol Khata — sanity check
+-------------------------
+Required files: 13/13 present
+
+App code lines:
+     82  app/appearance.js
+     56  app/icons.js
+    263  app/main.js
+    182  index.html
+   1832  styles/app.css
+    197  styles/tokens.css
+     75  sw.js
+   2687  total
+
+All checks passed.
+
+> bol-khata-opencode@1.0.0 test
+> node --test tests/unit/
+
+TAP version 13
+# Subtest: every required icon is defined
+ok 1 - every required icon is defined
+  ---
+  duration_ms: 0.926724
+  ...
+# Subtest: icon() returns an accessible inline SVG inheriting currentColor
+ok 2 - icon() returns an accessible inline SVG inheriting currentColor
+  ---
+  duration_ms: 0.312307
+  ...
+# Subtest: unknown icon names fail quietly
+ok 3 - unknown icon names fail quietly
+  ---
+  duration_ms: 0.121778
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51.911483
+[0m
+[0m$ [0mwc -l styles/app.css app/main.js index.html && (PORT=4173 node scripts/serve.mjs > /tmp/bolkhata-serve.log 2>&1 & echo $! > /tmp/bolkhata-serve.pid) && sleep 0.6 && echo "index: $(curl -s -o /tmp/bol-index.html -w '%{http_code} %{content_type}' http://127.0.0.1:4173/)" && echo "css: $(curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:4173/styles/app.css)" && echo "js: $(curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:4173/app/main.js)" && echo "traversal: $(curl -s -o /dev/null -w '%{http_code}' --path-as-is http://127.0.0.1:4173/..%2f..%2fetc/passwd)" && echo "missing: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/nope)" && grep -c 'बोल खाता' /tmp/bol-index.html; kill "$(cat /tmp/bolkhata-serve.pid)" && sleep 0.2 && cat /tmp/bolkhata-serve.log
+1831 styles/app.css
+  262 app/main.js
+  181 index.html
+ 2274 total
+index: 200 text/html; charset=utf-8
+css: 200 text/css; charset=utf-8
+js: 200 text/javascript; charset=utf-8
+traversal: 403
+missing: 404
+3
+Bol Khata dev server running at http://127.0.0.1:4173
+[0m
+[0m→ [0mRead styles/tokens.css[90m [limit=80, offset=68][0m
+[0m
+[0m$ [0mgrep -n "app styles\|bottom dock\|@media (prefers-reduced-motion" styles/app.css | head -20; grep -n "font-size" styles/app.css | wc -l
+2:   Bol Khata — app styles
+1648:/* ---------- bottom dock ---------- */
+1778:@media (prefers-reduced-motion: reduce) {
+62
+[0m
+[0m$ [0mnode -e "console.log(JSON.stringify(new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(0)))"
+"₹0"
+[0m
+[0m← [0mEdit index.html
+Index: /home/debasishdash/Bolkhata-OpenCode/index.html
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/index.html
++++ /home/debasishdash/Bolkhata-OpenCode/index.html
+@@ -75,9 +75,12 @@
+ </div>
+ 
+ <button id="statusLine" class="status-pill" type="button" aria-label="ऐप की स्थिति देखें / View app status">
+   <span class="status-pill__dot" aria-hidden="true"></span>
+-  <span id="statusText">आवाज़: तैयार · AI: डेमो · मोड: ऑफ़लाइन</span>
++  <span class="status-pill__text">
++    <span id="statusText">आवाज़: तैयार · AI: डेमो · मोड: ऑफ़लाइन</span>
++    <span id="statusTextEn" class="status-pill__en">Voice ready · AI demo · Offline</span>
++  </span>
+   <span class="icon icon--sm status-pill__chevron" data-icon="chevron" aria-hidden="true"></span>
+ </button>
+ 
+ <section class="section customers" aria-labelledby="customersTitle">
+
+[0m
+[0m← [0mEdit index.html
+Index: /home/debasishdash/Bolkhata-OpenCode/index.html
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/index.html
++++ /home/debasishdash/Bolkhata-OpenCode/index.html
+@@ -98,9 +98,9 @@
+   <div id="customers" class="customer-list" aria-live="polite">
+     <div class="empty-state">
+       <span class="empty-state__art" aria-hidden="true"><span class="icon" data-icon="wallet"></span></span>
+       <h3>अभी कोई ग्राहक नहीं <span>No customers yet</span></h3>
+-      <p>जैसे ही आप बोलकर या लिखकर उधार लिखेंगे, ग्राहक यहाँ दिखेंगे।</p>
++      <p>जैसे ही आप बोलकर या लिखकर उधार लिखेंगे, ग्राहक यहाँ दिखेंगे।<span class="copy-en">Your customers will appear here once you add an udhaar by voice or typing.</span></p>
+       <p class="empty-state__example">“रामू को 500 रुपये उधार लिखो”<span>Try: “Ramu ko 500 udhaar likho”</span></p>
+     </div>
+   </div>
+ </section>
+
+[0m
+[0m← [0mEdit index.html
+Index: /home/debasishdash/Bolkhata-OpenCode/index.html
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/index.html
++++ /home/debasishdash/Bolkhata-OpenCode/index.html
+@@ -109,14 +109,14 @@
+ <section id="screen-reports" class="screen" data-screen="reports" aria-label="रिपोर्ट / Reports" hidden>
+   <div class="screen-intro">
+     <p class="eyebrow">रिपोर्ट <span>Reports</span></p>
+     <h2>अपने धंधे का पूरा हिसाब</h2>
+-    <p class="screen-intro__sub">आपकी दैनिक और मासिक बिक्री रिपोर्ट यहाँ दिखेगी।</p>
++    <p class="screen-intro__sub">आपकी दैनिक और मासिक बिक्री रिपोर्ट यहाँ दिखेगी।<span class="copy-en">Your daily and monthly sales reports will appear here.</span></p>
+   </div>
+   <div class="placeholder-panel">
+     <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="chart"></span></span>
+     <h2>रिपोर्ट जल्द आ रही है <span>Reports coming soon</span></h2>
+-    <p>दिन, हफ़्ते और महीने का उधार-जमा हिसाब एक नज़र में देखें और प्रिंट करें।</p>
++    <p>दिन, हफ़्ते और महीने का उधार-जमा हिसाब एक नज़र में देखें और प्रिंट करें।<span class="copy-en">See daily, weekly and monthly credit and payments at a glance, then print.</span></p>
+     <span class="badge">अगला अपडेट / Next milestone</span>
+   </div>
+ </section>
+ 
+
+[0m
+[0m← [0mEdit index.html
+Index: /home/debasishdash/Bolkhata-OpenCode/index.html
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/index.html
++++ /home/debasishdash/Bolkhata-OpenCode/index.html
+@@ -123,14 +123,14 @@
+ <section id="screen-customer" class="screen" data-screen="customer" aria-label="ग्राहक / Customer" hidden>
+   <div class="screen-intro">
+     <p class="eyebrow">ग्राहक <span>Customer</span></p>
+     <h2>ग्राहक की पूरी कहानी</h2>
+-    <p class="screen-intro__sub">उधार, जमा और रिमाइंडर एक ही जगह।</p>
++    <p class="screen-intro__sub">उधार, जमा और रिमाइंडर एक ही जगह।<span class="copy-en">Credit, payments and reminders in one place.</span></p>
+   </div>
+   <div class="placeholder-panel">
+     <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="user"></span></span>
+     <h2>ग्राहक विवरण जल्द आएगा <span>Customer details coming soon</span></h2>
+-    <p>किसी ग्राहक पर टैप करने पर उसका पूरा खाता यहाँ खुलेगा।</p>
++    <p>किसी ग्राहक पर टैप करने पर उसका पूरा खाता यहाँ खुलेगा।<span class="copy-en">Tap a customer to open their full ledger here.</span></p>
+     <span class="badge">अगला अपडेट / Next milestone</span>
+   </div>
+ </section>
+ 
+
+[0m
+[0m← [0mEdit index.html
+Index: /home/debasishdash/Bolkhata-OpenCode/index.html
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/index.html
++++ /home/debasishdash/Bolkhata-OpenCode/index.html
+@@ -137,14 +137,14 @@
+   <section id="screen-settings" class="screen" data-screen="settings" aria-label="सेटिंग्स / Settings" hidden>
+     <div class="screen-intro">
+       <p class="eyebrow">सेटिंग्स <span>Settings</span></p>
+       <h2>ऐप अपने हिसाब से</h2>
+-      <p class="screen-intro__sub">थीम, आवाज़, भाषा और बैकअप।</p>
++      <p class="screen-intro__sub">थीम, आवाज़, भाषा और बैकअप।<span class="copy-en">Theme, voice, language and backup.</span></p>
+     </div>
+     <div class="placeholder-panel">
+       <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="sliders"></span></span>
+       <h2>सेटिंग्स जल्द आ रही हैं <span>Settings coming soon</span></h2>
+-      <p>डार्क मोड, आवाज़ की भाषा, अपनी AI कुंजी और बैकअप विकल्प अगले अपडेट में मिलेंगे।</p>
++      <p>डार्क मोड, आवाज़ की भाषा, अपनी AI कुंजी और बैकअप विकल्प अगले अपडेट में मिलेंगे।<span class="copy-en">Dark mode, voice language, your own AI key and backup options are coming next.</span></p>
+       <span class="badge">अगला अपडेट / Next milestone</span>
+     </div>
+   </section>
+ </main>
+
+[0m
+[0m← [0mEdit styles/app.css
+Index: /home/debasishdash/Bolkhata-OpenCode/styles/app.css
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/styles/app.css
++++ /home/debasishdash/Bolkhata-OpenCode/styles/app.css
+@@ -81,8 +81,17 @@
+   white-space: nowrap;
+   border: 0;
+ }
+ 
++.copy-en {
++  display: block;
++  margin-top: 3px;
++  font-size: 0.74rem;
++  font-weight: 500;
++  line-height: 1.45;
++  color: var(--text-soft);
++}
++
+ .skip-link {
+   position: fixed;
+   top: calc(var(--safe-top) + 10px);
+   left: 16px;
+
+[0m
+[0m← [0mEdit styles/app.css
+Index: /home/debasishdash/Bolkhata-OpenCode/styles/app.css
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/styles/app.css
++++ /home/debasishdash/Bolkhata-OpenCode/styles/app.css
+@@ -555,8 +555,22 @@
+   0% { transform: scale(0.7); opacity: 0.55; }
+   70%, 100% { transform: scale(1.9); opacity: 0; }
+ }
+ 
++.status-pill__text {
++  display: flex;
++  flex-direction: column;
++  gap: 1px;
++  min-width: 0;
++  line-height: 1.25;
++}
++
++.status-pill__en {
++  font-size: 0.63rem;
++  font-weight: 500;
++  color: var(--text-soft);
++}
++
+ .status-pill__chevron {
+   margin-left: auto;
+   color: var(--text-soft);
+ }
+
+[0m
+[0m← [0mEdit app/main.js
+Index: /home/debasishdash/Bolkhata-OpenCode/app/main.js
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/app/main.js
++++ /home/debasishdash/Bolkhata-OpenCode/app/main.js
+@@ -68,8 +68,14 @@
+   if (statusTextEl) {
+     const { voice, ai, mode } = state.status;
+     statusTextEl.textContent = `आवाज़: ${voice.hi} · AI: ${ai.hi} · मोड: ${mode.hi}`;
+   }
++
++  const statusTextEnEl = document.getElementById('statusTextEn');
++  if (statusTextEnEl) {
++    const { voice, ai, mode } = state.status;
++    statusTextEnEl.textContent = `Voice ${voice.en.toLowerCase()} · AI ${ai.en.toLowerCase()} · ${mode.en}`;
++  }
+ }
+ 
+ function prefersReducedMotion() {
+   return typeof window.matchMedia === 'function'
+
+[0m
+[0m← [0mEdit app/main.js
+Index: /home/debasishdash/Bolkhata-OpenCode/app/main.js
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/app/main.js
++++ /home/debasishdash/Bolkhata-OpenCode/app/main.js
+@@ -131,9 +131,9 @@
+ <div class="sheet__grab" aria-hidden="true"></div>
+ <div class="sheet__head">
+   <div>
+     <p class="eyebrow">ऐप स्थिति <span>App status</span></p>
+-    <h2 id="statusSheetTitle">सब कुछ तैयार है</h2>
++    <h2 id="statusSheetTitle">सब कुछ तैयार है / All set</h2>
+     <p class="sheet__sub">ऐप इस समय कैसे चल रहा है / How the app is running</p>
+   </div>
+   <button class="icon-btn icon-btn--sm" type="button" data-close aria-label="बंद करें / Close">
+     <span class="icon icon--sm" data-icon="close"></span>
+
+[0m
+[0m$ [0mnode --check app/main.js && node --check app/icons.js && node --check app/appearance.js && node --check sw.js && node --check scripts/serve.mjs && node --check scripts/check.mjs && node --input-type=module -e "import { readFileSync } from 'node:fs'; import { ICONS } from './app/icons.js'; const html = readFileSync('index.html','utf8'); const names=[...html.matchAll(/data-icon=\"([^\"]+)\"/g)].map(m=>m[1]); const missing=[...new Set(names)].filter(n=>!ICONS[n]); console.log('data-icon used:', new Set(names).size, 'missing:', missing);" && node -e "const fs=require('fs'); const css=fs.readFileSync('styles/app.css','utf8')+fs.readFileSync('styles/tokens.css','utf8'); let o=0,c=0; for(const ch of css){ if(ch==='{')o++; if(ch==='}')c++; } console.log('css braces', o, c);"
+data-icon used: 12 missing: []
+css braces 257 257
+[0m
+[0m$ [0mcommand -v chromium || command -v chromium-browser || command -v google-chrome || true
+/usr/bin/google-chrome
+[0m
+[0m$ [0m(PORT=4174 node scripts/serve.mjs > /tmp/bolkhata-serve2.log 2>&1 & echo $! > /tmp/bolkhata-serve2.pid) && sleep 0.5 && google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,780 --screenshot=/tmp/bolkhata-light.png http://127.0.0.1:4174/ >/dev/null 2>&1; sleep 0.3; kill "$(cat /tmp/bolkhata-serve2.pid)"; ls -l /tmp/bolkhata-light.png
+-rw-rw-r-- 1 debasishdash debasishdash 139026 Dec 31 10:40 /tmp/bolkhata-light.png
+[0m
+[0m→ [0mRead /tmp/bolkhata-light.png
+[0m
+[0m$ [0m(PORT=4175 node scripts/serve.mjs > /tmp/bolkhata-serve3.log 2>&1 & echo $! > /tmp/bolkhata-serve3.pid) && sleep 0.5 && google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-dark-mode --enable-features=WebContentsForceDark --window-size=390,780 --screenshot=/tmp/bolkhata-dark.png http://127.0.0.1:4175/ >/dev/null 2>&1; sleep 0.3; kill "$(cat /tmp/bolkhata-serve3.pid)"; ls -l /tmp/bolkhata-dark.png
+-rw-rw-r-- 1 debasishdash debasishdash 151433 Dec 31 10:40 /tmp/bolkhata-dark.png
+[0m
+[0m→ [0mRead /tmp/bolkhata-dark.png
+[0m
+[0m$ [0mnpm run check && npm test && (PORT=4180 node scripts/serve.mjs > /tmp/bolkhata-final-serve.log 2>&1 & echo $! > /tmp/bolkhata-final-serve.pid) && sleep 0.6 && echo "GET / -> $(curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:4180/)" && echo "GET /app/main.js -> $(curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:4180/app/main.js)" && echo "GET /icons/icon.svg -> $(curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:4180/icons/icon.svg)" && kill "$(cat /tmp/bolkhata-final-serve.pid)" && sleep 0.2 && (ps -p "$(cat /tmp/bolkhata-final-serve.pid)" >/dev/null && echo "server still running" || echo "server stopped")
+> bol-khata-opencode@1.0.0 check
+> node scripts/check.mjs
+
+Bol Khata — sanity check
+-------------------------
+Required files: 13/13 present
+
+App code lines:
+     82  app/appearance.js
+     56  app/icons.js
+    269  app/main.js
+    185  index.html
+   1855  styles/app.css
+    197  styles/tokens.css
+     75  sw.js
+   2719  total
+
+All checks passed.
+
+> bol-khata-opencode@1.0.0 test
+> node --test tests/unit/
+
+TAP version 13
+# Subtest: every required icon is defined
+ok 1 - every required icon is defined
+  ---
+  duration_ms: 0.998427
+  ...
+# Subtest: icon() returns an accessible inline SVG inheriting currentColor
+ok 2 - icon() returns an accessible inline SVG inheriting currentColor
+  ---
+  duration_ms: 0.352258
+  ...
+# Subtest: unknown icon names fail quietly
+ok 3 - unknown icon names fail quietly
+  ---
+  duration_ms: 0.120564
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89.803773
+GET / -> 200 text/html; charset=utf-8
+GET /app/main.js -> 200 text/javascript; charset=utf-8
+GET /icons/icon.svg -> 200 image/svg+xml
+server stopped
+[0m
+Created all Milestone 1 files:
+
+- `package.json`
+- `index.html`
+- `styles/tokens.css`
+- `styles/app.css`
+- `app/icons.js`
+- `app/appearance.js`
+- `app/main.js`
+- `icons/icon.svg`
+- `manifest.webmanifest`
+- `sw.js`
+- `scripts/serve.mjs`
+- `scripts/check.mjs`
+- `README.md`
+- `tests/unit/icons.test.js` (to make `npm test` pass)
+
+**Check output:** `Required files: 13/13 present`, all checks passed, 2719 app code lines. Unit tests: 3/3 passing.
+**Server test:** `GET /` → 200 `text/html`, `GET /app/main.js` → 200 `text/javascript`, `GET /icons/icon.svg` → 200 `image/svg+xml`; server stopped.
+**Visual check:** rendered at 390×780 in light and dark modes via headless Chrome.
+
+**Deferred:** domain + i18n foundation, Hinglish intent engine, real customer/entry/report flows, voice + BYOK providers, bank report/scan/auth, Android/APK. Mic/Type currently show “coming soon” notices; reports/settings/customer are placeholder panels; lock overlay is styled but empty.

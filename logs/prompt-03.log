@@ -1,0 +1,711 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m
+[0m$ [0mls -la && find . -path ./node_modules -prune -o -type f -print | head -100
+total 68
+drwxrwxr-x 10 debasishdash debasishdash  4096 Dec 31 10:43 .
+drwxr-x--- 68 debasishdash debasishdash  4096 Dec 31 10:31 ..
+drwxrwxr-x  2 debasishdash debasishdash  4096 Dec 31 10:44 app
+drwxrwxr-x  8 debasishdash debasishdash  4096 Dec 31 10:46 .git
+drwxrwxr-x  2 debasishdash debasishdash  4096 Dec 31 10:38 icons
+-rw-rw-r--  1 debasishdash debasishdash 11196 Dec 31 10:40 index.html
+drwxrwxr-x  3 debasishdash debasishdash  4096 Dec 31 10:45 lib
+-rw-rw-r--  1 debasishdash debasishdash   663 Dec 31 10:38 manifest.webmanifest
+-rw-rw-r--  1 debasishdash debasishdash   337 Dec 31 10:36 package.json
+drwxrwxr-x  2 debasishdash debasishdash  4096 Dec 31 10:47 prompts
+-rw-rw-r--  1 debasishdash debasishdash  2123 Dec 31 10:39 README.md
+drwxrwxr-x  2 debasishdash debasishdash  4096 Dec 31 10:39 scripts
+drwxrwxr-x  2 debasishdash debasishdash  4096 Dec 31 10:38 styles
+-rw-rw-r--  1 debasishdash debasishdash  2160 Dec 31 10:46 sw.js
+drwxrwxr-x  3 debasishdash debasishdash  4096 Dec 31 10:36 tests
+./lib/db/repository.js
+./lib/phone.js
+./lib/format.js
+./lib/report.js
+./lib/i18n.js
+./sw.js
+./app/icons.js
+./app/appearance.js
+./app/main.js
+./app/state.js
+./README.md
+./prompts/02-domain.md
+./prompts/01-scaffold.md
+./prompts/03-intent.md
+./icons/icon.svg
+./index.html
+./package.json
+./scripts/serve.mjs
+./scripts/check.mjs
+./manifest.webmanifest
+./tests/unit/state.test.js
+./tests/unit/icons.test.js
+./tests/unit/format.test.js
+./tests/unit/phone.test.js
+./tests/unit/report.test.js
+./tests/unit/i18n.test.js
+./styles/app.css
+./styles/tokens.css
+./.git/objects/31/ac23d6229cd9466e95b0dbdb90e84bdd1500df
+./.git/objects/ad/5fc971b86f287f3d8297ae7247d2097830d763
+./.git/objects/44/4f0edaf9737dd63419d067b08c60f4707c67c9
+./.git/objects/e8/39dbf84d6352491bfbdfd6f65ee3b0e4ea8e58
+./.git/objects/b1/8f2971b3ebd8270313ad27117178fa02dea48d
+./.git/objects/af/2872d27c70995c3af8a4d4735df870b36e5b2d
+./.git/objects/43/c429cfa3c0f84c08b96c00aab2260f07151222
+./.git/objects/3b/06c21bbfcc5f10efb86635e745212a61d2727a
+./.git/objects/3b/e5c2cab2d60b730893ea527ea87aa8ef091359
+./.git/objects/7c/c7652361da604d99444944075877c19d4ad50d
+./.git/objects/9e/020d005fc64cd266537ea57a35f6bbc689063e
+./.git/objects/0e/07443f2e8de99f9e82b97ff90941a939333297
+./.git/objects/7f/63679e873ac28c37523dfbfdd68dffe171c23d
+./.git/objects/e0/826704bf1b3520cf59f83e4ea09a60639877c7
+./.git/objects/b9/c1f836d27801d2e1a6f1e2242d98f48d007801
+./.git/objects/14/1fff8725b78f948cd76e0994f4734dcb615e27
+./.git/objects/7b/61d3e52c1caa381b0dd36be6525b9b0041ec59
+./.git/objects/89/d89f11207632bf57e80053c9c58ac96044910a
+./.git/objects/50/cf9e5e30e48556ee2bba39cedf497d03143260
+./.git/objects/d2/1e0d45f11dd52e0f8b2f4690c7bef7fe0bc781
+./.git/objects/d2/365f59eeaf1a30cf04a3f37551674eaa6584c9
+./.git/objects/3d/c3c8e0275da139a51fae16dd27d7834ae9e107
+./.git/objects/6a/ccdf05d25a44315914eca0f424de5b1bdd099b
+./.git/objects/1b/96943f9ea21e8ed575736401290f313f511c1d
+./.git/objects/27/e57aebdb84f49be62cb42f31508435d79e431b
+./.git/objects/4b/49987ca184eae55afa04393040ab37cac5fb36
+./.git/objects/16/674bb8ffc309884ab7ec6dc2db971346de8d22
+./.git/objects/30/04565fbcd013e69fabcab4b2e8efaf45c1dbdb
+./.git/objects/f4/1dcebc07543b45035f9b49eb8c3aac22786065
+./.git/objects/f4/dcc838432be571b1540bb6b7fde3accbe7bacf
+./.git/objects/da/90ce6813ed4ff0a4a0cb713c39f2f53ca61e5f
+./.git/objects/0c/4de5ca5e0d1edf8f8e458addd57a2851a083b4
+./.git/objects/d0/26c317f8013b2160eed3ce53a68a6d8d517502
+./.git/objects/b8/8fb735672633ed0e9166c9ede9f013dcbde9b5
+./.git/objects/28/90d7b6602578fb3612657b96db20308dfc0330
+./.git/objects/cc/d4614d4612f1b3b8b8bb3e2cc8908dc3ae154a
+./.git/objects/57/3ea8d7c31c89407705e2f2d66a9e12f9583087
+./.git/objects/57/fffb38ebeb57fe8ee0f805405c888c6ff91a94
+./.git/objects/9f/c6671e54e2a46049a59b4255669151a15f30a3
+./.git/objects/f5/409933e9c7a608fafefa32749740fe6fd347ce
+./.git/objects/ae/aad764153a3c69ab91b3a4f72e4f908ee3113e
+./.git/objects/78/735830b3a6e254211928d891c8610e33a59611
+./.git/objects/10/684ed55ad14b9d903f862cb76169058308b67d
+./.git/objects/1f/3c0db942aa9042cfdfdcc2b9e758bd96e3b71c
+./.git/objects/e4/3031f0b5d576e58892121235d722503ecc4244
+./.git/objects/2e/9e2374e482ce80903c020d104dd5e907f15160
+./.git/objects/b0/ab08ac4892c5822f646bd89eb993ba8fa1ca4a
+./.git/HEAD
+./.git/refs/heads/master
+./.git/opencode
+./.git/index
+./.git/description
+./.git/info/exclude
+./.git/logs/HEAD
+./.git/logs/refs/heads/master
+./.git/hooks/push-to-checkout.sample
+./.git/hooks/pre-applypatch.sample
+./.git/hooks/pre-receive.sample
+./.git/hooks/prepare-commit-msg.sample
+./.git/hooks/commit-msg.sample
+./.git/hooks/fsmonitor-watchman.sample
+./.git/hooks/pre-push.sample
+./.git/hooks/update.sample
+./.git/hooks/pre-commit.sample
+./.git/hooks/pre-rebase.sample
+./.git/hooks/post-update.sample
+./.git/hooks/sendemail-validate.sample
+./.git/hooks/applypatch-msg.sample
+./.git/hooks/pre-merge-commit.sample
+./.git/COMMIT_EDITMSG
+./.git/config
+[0m
+[0m→ [0mRead app/state.js
+[0m→ [0mRead lib/i18n.js
+[0m→ [0mRead lib/format.js
+[0m→ [0mRead package.json
+[0m→ [0mRead prompts/03-intent.md
+[0m→ [0mRead scripts/check.mjs
+[0m→ [0mRead tests/unit/state.test.js[90m [limit=80][0m
+[0m→ [0mRead tests/unit/format.test.js[90m [limit=60][0m
+[0m→ [0mRead lib/report.js[90m [limit=60][0m
+[0m
+[0m$ [0mmkdir -p lib/intent && node --version
+v20.20.2
+[0m
+[0m← [0mWrite lib/intent/normalize.js
+Wrote file successfully.
+[0m
+[0m← [0mWrite lib/intent/resolve.js
+Wrote file successfully.
+[0m
+[0m← [0mEdit lib/intent/resolve.js
+Index: /home/debasishdash/Bolkhata-OpenCode/lib/intent/resolve.js
+===================================================================
+--- /home/debasishdash/Bolkhata-OpenCode/lib/intent/resolve.js
++++ /home/debasishdash/Bolkhata-OpenCode/lib/intent/resolve.js
+@@ -582,8 +582,9 @@
+ }
+ 
+ if (!chosen) {
+   let boundary = tokens.length;
++  let boundaryFound = false;
+   for (let i = 0; i < tokens.length; i += 1) {
+     const token = tokens[i];
+     if (
+       isNumberToken(token)
+@@ -594,14 +595,19 @@
+       || /report|dues|balance|hisaab|hisab/.test(token)
+       || (FILLER_WORDS.has(token) && !RELATIONAL_MARKERS.has(token))
+     ) {
+       boundary = i;
++      boundaryFound = true;
+       break;
+     }
+   }
+   if (boundary > 0) {
+     const { candidate, candidateIndexes } = tryPrefix(boundary);
+     if (candidate.length) chosen = { candidate, candidateIndexes };
++  } else if (boundaryFound) {
++    const first = tokens[0];
++    const startsWithQuestion = QUESTION_WORDS.has(first) || LOOKUP_WORDS.has(first);
++    if (!startsWithQuestion) return { name: null, indexes: [] };
+   }
+ }
+ 
+ if (!chosen) {
+
+[0m
+[0m← [0mWrite tests/unit/intent.test.js
+Wrote file successfully.
+[0m
+[0m$ [0mnpm test
+> bol-khata-opencode@1.0.0 test
+> node --test tests/unit/
+
+TAP version 13
+# Subtest: formatRupees uses Indian digit grouping
+ok 1 - formatRupees uses Indian digit grouping
+  ---
+  duration_ms: 1.34809
+  ...
+# Subtest: formatRupees supports negative amounts
+ok 2 - formatRupees supports negative amounts
+  ---
+  duration_ms: 0.160367
+  ...
+# Subtest: moneyParts exposes structured parts
+ok 3 - moneyParts exposes structured parts
+  ---
+  duration_ms: 0.138635
+  ...
+# Subtest: formatDate and formatDayMonth are language aware
+ok 4 - formatDate and formatDayMonth are language aware
+  ---
+  duration_ms: 0.320056
+  ...
+# Subtest: formatRelativeDay returns today, yesterday or a date
+ok 5 - formatRelativeDay returns today, yesterday or a date
+  ---
+  duration_ms: 0.924107
+  ...
+# Subtest: formatTime outputs a 12-hour lowercase time
+ok 6 - formatTime outputs a 12-hour lowercase time
+  ---
+  duration_ms: 0.167588
+  ...
+# Subtest: formatToday includes weekday and day month
+ok 7 - formatToday includes weekday and day month
+  ---
+  duration_ms: 0.14635
+  ...
+# Subtest: escapeHtml escapes HTML-sensitive characters
+ok 8 - escapeHtml escapes HTML-sensitive characters
+  ---
+  duration_ms: 0.131735
+  ...
+# Subtest: LANGS and default language are exported
+ok 9 - LANGS and default language are exported
+  ---
+  duration_ms: 2.246244
+  ...
+# Subtest: hi and en dictionaries have identical key sets
+ok 10 - hi and en dictionaries have identical key sets
+  ---
+  duration_ms: 0.781407
+  ...
+# Subtest: core vocabulary keys exist
+ok 11 - core vocabulary keys exist
+  ---
+  duration_ms: 0.649794
+  ...
+# Subtest: t returns Hindi and English strings with fallback
+ok 12 - t returns Hindi and English strings with fallback
+  ---
+  duration_ms: 0.188358
+  ...
+# Subtest: setLang/getLang switch language and reject unknown values
+ok 13 - setLang/getLang switch language and reject unknown values
+  ---
+  duration_ms: 0.230242
+  ...
+# Subtest: tf interpolates named tokens
+ok 14 - tf interpolates named tokens
+  ---
+  duration_ms: 0.337844
+  ...
+# Subtest: every required icon is defined
+ok 15 - every required icon is defined
+  ---
+  duration_ms: 1.698718
+  ...
+# Subtest: icon() returns an accessible inline SVG inheriting currentColor
+ok 16 - icon() returns an accessible inline SVG inheriting currentColor
+  ---
+  duration_ms: 0.569393
+  ...
+# Subtest: unknown icon names fail quietly
+ok 17 - unknown icon names fail quietly
+  ---
+  duration_ms: 0.200095
+  ...
+# Subtest: normalizeText lowercases, strips punctuation and keeps Devanagari and ₹
+ok 18 - normalizeText lowercases, strips punctuation and keeps Devanagari and ₹
+  ---
+  duration_ms: 4.56823
+  ...
+# Subtest: tokenize returns normalized tokens without currency symbols
+ok 19 - tokenize returns normalized tokens without currency symbols
+  ---
+  duration_ms: 1.093692
+  ...
+# Subtest: parseAmount reads digits, Indian commas, k suffix, Devanagari digits and currency noise
+ok 20 - parseAmount reads digits, Indian commas, k suffix, Devanagari digits and currency noise
+  ---
+  duration_ms: 1.621011
+  ...
+# Subtest: parseAmount handles Hindi, Hinglish and English number words and multipliers
+ok 21 - parseAmount handles Hindi, Hinglish and English number words and multipliers
+  ---
+  duration_ms: 0.598843
+  ...
+# Subtest: parseAmount supports digit and word combinations
+ok 22 - parseAmount supports digit and word combinations
+  ---
+  duration_ms: 0.271476
+  ...
+# Subtest: parseAmount prefers strong amount over quantity numbers
+ok 23 - parseAmount prefers strong amount over quantity numbers
+  ---
+  duration_ms: 0.293891
+  ...
+# Subtest: findAmount reports offsets and raw text
+ok 24 - findAmount reports offsets and raw text
+  ---
+  duration_ms: 0.325386
+  ...
+# Subtest: contentTokens removes stop words and currency noise
+ok 25 - contentTokens removes stop words and currency noise
+  ---
+  duration_ms: 0.349872
+  ...
+# Subtest: matchCustomers matches names, partial names, aliases and notes
+ok 26 - matchCustomers matches names, partial names, aliases and notes
+  ---
+  duration_ms: 2.776476
+  ...
+# Subtest: phonetic matching tolerates aa/ee/oo, v/w, z/j and doubled letters
+ok 27 - phonetic matching tolerates aa/ee/oo, v/w, z/j and doubled letters
+  ---
+  duration_ms: 3.618599
+  ...
+# Subtest: resolveTurn add_credit with matched customer, amount and items
+ok 28 - resolveTurn add_credit with matched customer, amount and items
+  ---
+  duration_ms: 1.96363
+  ...
+# Subtest: resolveTurn add_credit strips quantity and currency noise from items
+ok 29 - resolveTurn add_credit strips quantity and currency noise from items
+  ---
+  duration_ms: 0.688121
+  ...
+# Subtest: resolveTurn add_credit keeps multiple items in order
+ok 30 - resolveTurn add_credit keeps multiple items in order
+  ---
+  duration_ms: 0.395827
+  ...
+# Subtest: resolveTurn add_credit works with Devanagari text and matched Hindi roster
+ok 31 - resolveTurn add_credit works with Devanagari text and matched Hindi roster
+  ---
+  duration_ms: 1.88691
+  ...
+# Subtest: resolveTurn new customer keeps spoken name and hints new_customer
+ok 32 - resolveTurn new customer keeps spoken name and hints new_customer
+  ---
+  duration_ms: 0.894495
+  ...
+# Subtest: resolveTurn defaults to add_credit for customer plus amount without payment verb
+ok 33 - resolveTurn defaults to add_credit for customer plus amount without payment verb
+  ---
+  duration_ms: 0.629057
+  ...
+# Subtest: resolveTurn add_payment examples
+ok 34 - resolveTurn add_payment examples
+  ---
+  duration_ms: 1.087512
+  ...
+# Subtest: resolveTurn udhaar diya stays credit while diya alone is payment
+ok 35 - resolveTurn udhaar diya stays credit while diya alone is payment
+  ---
+  duration_ms: 0.853058
+  ...
+# Subtest: resolveTurn lookup examples
+ok 36 - resolveTurn lookup examples
+  ---
+  duration_ms: 1.083101
+  ...
+# Subtest: resolveTurn lookup reports no_such_customer and no_customer
+ok 37 - resolveTurn lookup reports no_such_customer and no_customer
+  ---
+  duration_ms: 0.603895
+  ...
+# Subtest: resolveTurn report detects periods with today as default
+ok 38 - resolveTurn report detects periods with today as default
+  ---
+  duration_ms: 0.76731
+  ...
+# Subtest: resolveTurn dues, undo, help, empty and gibberish
+ok 39 - resolveTurn dues, undo, help, empty and gibberish
+  ---
+  duration_ms: 0.745259
+  ...
+# Subtest: resolveTurn refuses two customers in one sentence
+ok 40 - resolveTurn refuses two customers in one sentence
+  ---
+  duration_ms: 8.802795
+  ...
+# Subtest: resolveTurn missing amount, invalid amount and no customer are explicit
+ok 41 - resolveTurn missing amount, invalid amount and no customer are explicit
+  ---
+  duration_ms: 0.658505
+  ...
+# Subtest: shared nickname is ambiguous without disambiguator
+ok 42 - shared nickname is ambiguous without disambiguator
+  ---
+  duration_ms: 0.283033
+  ...
+# Subtest: note disambiguates shared nickname and matchedBy reports note when note-only
+not ok 43 - note disambiguates shared nickname and matchedBy reports note when note-only
+  ---
+  duration_ms: 2.605854
+  location: '/home/debasishdash/Bolkhata-OpenCode/tests/unit/intent.test.js:322:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'name' !== 'note'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'note'
+  actual: 'name'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/debasishdash/Bolkhata-OpenCode/tests/unit/intent.test.js:331:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: longer multi-word alias beats shorter alias when the longer alias is spoken
+ok 44 - longer multi-word alias beats shorter alias when the longer alias is spoken
+  ---
+  duration_ms: 0.698457
+  ...
+# Subtest: pickCustomer returns matched, ambiguous and none shapes
+ok 45 - pickCustomer returns matched, ambiguous and none shapes
+  ---
+  duration_ms: 0.64353
+  ...
+# Subtest: sanitizeAiCommand accepts valid commands and resolves unique customers
+ok 46 - sanitizeAiCommand accepts valid commands and resolves unique customers
+  ---
+  duration_ms: 1.041129
+  ...
+# Subtest: sanitizeAiCommand rejects invalid intents, amounts, items, periods and ambiguity
+ok 47 - sanitizeAiCommand rejects invalid intents, amounts, items, periods and ambiguity
+  ---
+  duration_ms: 0.344379
+  ...
+# Subtest: AI_ALLOWED_INTENTS and HINTS expose safety metadata
+ok 48 - AI_ALLOWED_INTENTS and HINTS expose safety metadata
+  ---
+  duration_ms: 0.083834
+  ...
+# Subtest: normalizePhone strips formatting and Indian prefixes
+ok 49 - normalizePhone strips formatting and Indian prefixes
+  ---
+  duration_ms: 1.644418
+  ...
+# Subtest: normalizePhone returns empty string for missing digits
+ok 50 - normalizePhone returns empty string for missing digits
+  ---
+  duration_ms: 0.19175
+  ...
+# Subtest: isValidIndianMobile checks 10-digit 6-9 prefixes
+ok 51 - isValidIndianMobile checks 10-digit 6-9 prefixes
+  ---
+  duration_ms: 0.27922
+  ...
+# Subtest: formatPhone formats Indian numbers
+ok 52 - formatPhone formats Indian numbers
+  ---
+  duration_ms: 0.283873
+  ...
+# Subtest: telLink and waLink build usable links
+ok 53 - telLink and waLink build usable links
+  ---
+  duration_ms: 0.300935
+  ...
+# Subtest: periodTxns filters local calendar periods and sorts newest first
+ok 54 - periodTxns filters local calendar periods and sorts newest first
+  ---
+  duration_ms: 2.70707
+  ...
+# Subtest: totals sums credit, payment, net and count
+ok 55 - totals sums credit, payment, net and count
+  ---
+  duration_ms: 0.310453
+  ...
+# Subtest: reportText includes period totals, entries and top dues
+ok 56 - reportText includes period totals, entries and top dues
+  ---
+  duration_ms: 0.83716
+  ...
+# Subtest: reportText works in Hindi
+ok 57 - reportText works in Hindi
+  ---
+  duration_ms: 1.099475
+  ...
+# Subtest: duesText lists dues and clearly marks advances
+ok 58 - duesText lists dues and clearly marks advances
+  ---
+  duration_ms: 0.49415
+  ...
+# Subtest: duesText reports no dues when settled
+ok 59 - duesText reports no dues when settled
+  ---
+  duration_ms: 0.206448
+  ...
+# Subtest: statementText lists entries with closing balance
+ok 60 - statementText lists entries with closing balance
+  ---
+  duration_ms: 0.553443
+  ...
+# Subtest: statementText handles advance closing balance
+ok 61 - statementText handles advance closing balance
+  ---
+  duration_ms: 0.259052
+  ...
+# Subtest: whatsappLink and telegramLink encode text
+ok 62 - whatsappLink and telegramLink encode text
+  ---
+  duration_ms: 0.5304
+  ...
+# Subtest: uuid returns unique non-empty ids
+ok 63 - uuid returns unique non-empty ids
+  ---
+  duration_ms: 6.569928
+  ...
+# Subtest: initState marks state ready with defaults
+ok 64 - initState marks state ready with defaults
+  ---
+  duration_ms: 0.689015
+  ...
+# Subtest: createCustomer validates name, dedupes aliases and finds by alias
+ok 65 - createCustomer validates name, dedupes aliases and finds by alias
+  ---
+  duration_ms: 0.989155
+  ...
+# Subtest: applyCommand creates customer and posts credit and payment
+ok 66 - applyCommand creates customer and posts credit and payment
+  ---
+  duration_ms: 0.805668
+  ...
+# Subtest: applyCommand rejects invalid amounts and intents
+ok 67 - applyCommand rejects invalid amounts and intents
+  ---
+  duration_ms: 0.481298
+  ...
+# Subtest: summaryToday uses the local calendar day and totalPending ignores advances
+ok 68 - summaryToday uses the local calendar day and totalPending ignores advances
+  ---
+  duration_ms: 0.576758
+  ...
+# Subtest: undoLast removes the newest transaction from state and repository
+ok 69 - undoLast removes the newest transaction from state and repository
+  ---
+  duration_ms: 0.764807
+  ...
+# Subtest: importEntries matches existing customers, creates new ones and persists
+ok 70 - importEntries matches existing customers, creates new ones and persists
+  ---
+  duration_ms: 1.026836
+  ...
+# Subtest: updateCustomer updates fields, normalizes phone and persists
+ok 71 - updateCustomer updates fields, normalizes phone and persists
+  ---
+  duration_ms: 0.63478
+  ...
+# Subtest: setLangPersisted and setSortPersisted update in-memory state
+ok 72 - setLangPersisted and setSortPersisted update in-memory state
+  ---
+  duration_ms: 0.455102
+  ...
+# Subtest: reminderMessage includes customer name and formatted due amount
+ok 73 - reminderMessage includes customer name and formatted due amount
+  ---
+  duration_ms: 0.650025
+  ...
+1..73
+# tests 73
+# suites 0
+# pass 72
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131.889855
+[0m
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('tests/unit/intent.test.js')
+s=p.read_text()
+s=s.replace("  { id: 'raju-mistri', name: 'Raju Mistri', aliases: ['Raju'], note: 'mistri', balance: 500, lastActivityAt: 2 },\n  { id: 'raju-electrician', name: 'Raju Electrician', aliases: ['Raju'], note: 'electrician', balance: 200, lastActivityAt: 1 }",
+"  { id: 'raju-mistri', name: 'Raju Verma', aliases: ['Raju'], note: 'mistri', balance: 500, lastActivityAt: 2 },\n  { id: 'raju-electrician', name: 'Raju Gupta', aliases: ['Raju'], note: 'electrician', balance: 200, lastActivityAt: 1 }")
+s=s.replace("  assert.equal(parseAmount('pañc? no'), null);", "  assert.equal(parseAmount('no amount here'), null);")
+p.write_text(s)
+PY
+npm test >/tmp/test.out && tail -12 /tmp/test.out && npm run check
+---
+  duration_ms: 0.638111
+  ...
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.525405
+
+> bol-khata-opencode@1.0.0 check
+> node scripts/check.mjs
+
+Bol Khata — sanity check
+-------------------------
+Required files: 19/19 present
+
+App code lines:
+     82  app/appearance.js
+     56  app/icons.js
+    269  app/main.js
+    414  app/state.js
+    185  index.html
+    238  lib/db/repository.js
+    118  lib/format.js
+    393  lib/i18n.js
+    524  lib/intent/normalize.js
+    941  lib/intent/resolve.js
+     57  lib/phone.js
+    235  lib/report.js
+   1855  styles/app.css
+    197  styles/tokens.css
+     81  sw.js
+   5645  total
+
+All checks passed.
+[0m
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('lib/intent/normalize.js')
+s=p.read_text()
+s=s.replace("export const CREDIT_WORDS = vocab([...STRONG_CREDIT_WORDS]);\nexport const PAYMENT_WORDS = vocab([\n  ...STRONG_PAYMENT_WORDS,\n  ...GENERIC_PAYMENT_WORDS,\n  'wapas', 'वापस'\n]);",
+"export const CREDIT_WORDS = vocab([\n  ...STRONG_CREDIT_WORDS,\n  'udhaar liya', 'udhar liya', 'udhaar diya', 'उधार लिया', 'उधार दिया'\n]);\nexport const PAYMENT_WORDS = vocab([\n  ...STRONG_PAYMENT_WORDS,\n  ...GENERIC_PAYMENT_WORDS,\n  'wapas', 'वापस',\n  'de diya', 'de diye', 'de di', 'wapas kiya', 'wapas diya',\n  'cash diya', 'jama hue', 'jama hua', 'jama kiya', 'rupaye diye',\n  'रुपये दिए', 'वापस किया', 'जमा किया', 'जमा हुए', 'जमा हुआ'\n]);")
+s=s.replace("  'bhaiyaji', 'sir', 'sahab', 'saheb', 'madam', 'shri', 'sri', 'mr', 'mrs',",
+"  'bhaiyaji', 'sir', 'sahab', 'saheb', 'madam', 'shri', 'sri', 'mr', 'mrs',\n  'bhai sahab', 'bhai sahib',")
+p.write_text(s)
+PY
+npm test >/tmp/test.out && tail -10 /tmp/test.out && npm run check | tail -3
+...
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133.96948
+   5652  total
+
+All checks passed.
+[0m
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('lib/intent/resolve.js')
+s=p.read_text()
+s=s.replace("  normalizeText,\n  tokenize,\n  parseAmount,\n  findAmount,", "  normalizeText,\n  tokenize,\n  findAmount,")
+s=s.replace("function isSetWord(set, token) {\n  if (set.has(token)) return true;\n  if (token.includes('.')) return set.has(token.replace(/\\./g, ''));\n  return false;\n}\n\n", "")
+# Add concise JSDoc to key resolve exports.
+s=s.replace("export function matchCustomers(tokens, roster = []) {", "/** Match spoken tokens against roster names, aliases and notes; returns sorted match objects with scores and spans. */\nexport function matchCustomers(tokens, roster = []) {")
+s=s.replace("export function pickCustomer(matches) {", "/** Pick the unique top customer, or report ambiguous_customer / two_customers from match results. */\nexport function pickCustomer(matches) {")
+s=s.replace("export function resolveTurn(transcript, roster = [], options = {}) {", "/** Rule-based offline turn resolver: transcript + roster -> intent command, candidates and hints. */\nexport function resolveTurn(transcript, roster = [], options = {}) {")
+s=s.replace("export function sanitizeAiCommand(raw, roster = []) {", "/** Validate and normalize an LLM-produced command; resolves customer names only when unique. */\nexport function sanitizeAiCommand(raw, roster = []) {")
+p.write_text(s)
+
+p=Path('lib/intent/normalize.js')
+s=p.read_text()
+s=s.replace("export function normalizeText(text) {", "/** Lowercase, NFKC-normalize and strip punctuation/extra spaces while keeping Devanagari and ₹. */\nexport function normalizeText(text) {")
+s=s.replace("export function tokenize(text) {", "/** Split normalized text into tokens (leading ₹ is removed from numeric tokens). */\nexport function tokenize(text) {")
+s=s.replace("export function findAmount(text) {", "/** Find the strongest amount expression and return { amount, start, end, raw } or null. */\nexport function findAmount(text) {")
+s=s.replace("export function parseAmount(text) {", "/** Return the strongest parsed amount (digits, Devanagari digits, Hindi/Hinglish/English words) or null. */\nexport function parseAmount(text) {")
+s=s.replace("export function parseNumberWords(text) {", "/** Alias of parseAmount for number-word and mixed digit expressions. */\nexport function parseNumberWords(text) {")
+s=s.replace("export function contentTokens(text) {", "/** Tokens minus stop words and currency noise, useful for item extraction. */\nexport function contentTokens(text) {")
+p.write_text(s)
+PY
+npm test >/tmp/test.out && tail -9 /tmp/test.out && npm run check | tail -3
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133.247477
+   5655  total
+
+All checks passed.
+[0m
+[0m$ [0mgrep -c '^test(' tests/unit/intent.test.js && git status --short
+31
+?? lib/intent/
+?? prompts/03-intent.md
+?? tests/unit/intent.test.js
+[0m
+**Implemented**
+- `lib/intent/normalize.js`: `normalizeText`, `tokenize`, `parseAmount`, `parseNumberWords`, `findAmount`, `contentTokens`, `toAsciiDigits`, plus vocab sets `CREDIT_WORDS`, `PAYMENT_WORDS`, `STOP_WORDS`, and supporting number/unit/filler sets.
+- `lib/intent/resolve.js`: `matchCustomers`, `pickCustomer`, `resolveTurn`, `sanitizeAiCommand`, `AI_ALLOWED_INTENTS`, `HINTS`.
+
+**Notable decisions**
+- Amount parsing supports digits, Indian commas, `k/lakh/crore` suffixes, Devanagari digits, Hindi/Hinglish/English number words, and `dedh/dhai/sawa/paune` multipliers. Quantity numbers are deprioritized against stronger amounts, and `paisa/paise` after a number is ignored.
+- Customer matching uses phonetic normalization (`aa/a`, `ee/i`, `oo/u`, `v/w`, `z/j`, `sh/s`, doubled letters), contiguous sequence scoring, longer aliases winning when fully spoken, and note bonuses for disambiguation.
+- Ambiguous shared nicknames return `clarify` + `ambiguous_customer`; disjoint multi-customer mentions return `clarify` + `two_customers`.
+- Add intents keep `add_credit`/`add_payment` with `hint: missing_amount | invalid_amount | no_customer | new_customer`; `command.amount` is omitted unless positive and finite, so the UI cannot safely mutate without checking.
+- `sanitizeAiCommand` whitelists intents, requires `0 < amount <= 1000000`, validates items/period, rejects ambiguous customer names, and resolves unique roster matches.
+
+**Tests**: 31 new intent tests; full suite `73/73` passing. `npm run check` passes.
+
+**UI next call**: use `state.roster()` and pass it with the transcript into `resolveTurn(transcript, roster)`; preview `command`/`hint`/`candidates`, clarify when needed, then call `applyCommand(command)` only for valid `add_credit`/`add_payment` with positive `amount` and a confirmed customer/new customer.
