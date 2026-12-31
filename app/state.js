@@ -7,17 +7,22 @@ import {
 import { LANGS, DEFAULT_LANG, setLang } from '../lib/i18n.js';
 import { formatRupees } from '../lib/format.js';
 import { normalizePhone } from '../lib/phone.js';
+import { defaultSettings, loadSettings, saveSettings } from '../lib/settings.js';
 
 const LANG_KEY = 'bol-khata-oc:lang';
 const SORT_KEY = 'bol-khata-oc:sort';
-const VALID_SORTS = ['recent', 'newest', 'oldest', 'largest', 'name'];
+const AUTOMATION_KEY = 'bol-khata-oc:automation';
+const VALID_SORTS = ['recent', 'newest', 'oldest', 'largest', 'name', 'balance'];
 const VALID_SOURCES = ['typed', 'voice', 'paper', 'import'];
+const AUTOMATION_MODES = ['manual', 'semi', 'auto'];
 
 export const state = {
   customers: [],
   txns: [],
   lang: DEFAULT_LANG,
   sort: 'recent',
+  automation: 'manual',
+  settings: defaultSettings(),
   ready: false
 };
 
@@ -127,6 +132,10 @@ export async function initState() {
 
   const storedSort = storageGet(SORT_KEY);
   state.sort = VALID_SORTS.includes(storedSort) ? storedSort : 'recent';
+
+  const settings = loadSettings();
+  state.settings = settings;
+  state.automation = AUTOMATION_MODES.includes(settings.automation) ? settings.automation : 'manual';
   state.ready = true;
   return state;
 }
@@ -384,6 +393,14 @@ export function setSortPersisted(sort) {
   return next;
 }
 
+export function setAutomationPersisted(mode) {
+  const next = AUTOMATION_MODES.includes(mode) ? mode : 'manual';
+  state.automation = next;
+  const current = state.settings && typeof state.settings === 'object' ? state.settings : loadSettings();
+  state.settings = saveSettings({ ...current, automation: next });
+  return next;
+}
+
 export function reminderMessage(customer, lang = state.lang) {
   const l = lang === 'en' ? 'en' : 'hi';
   const name = String(customer?.name ?? '').trim() || (l === 'en' ? 'Customer' : 'ग्राहक');
@@ -410,4 +427,4 @@ export function reminderMessage(customer, lang = state.lang) {
     : `नमस्ते ${name} जी,\nआपका हिसाब बराबर है। धन्यवाद!`;
 }
 
-export { VALID_SORTS, VALID_SOURCES };
+export { VALID_SORTS, VALID_SOURCES, AUTOMATION_MODES, AUTOMATION_KEY };

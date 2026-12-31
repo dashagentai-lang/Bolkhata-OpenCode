@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bol-khata-oc-v1';
+const CACHE_NAME = 'bol-khata-oc-v3';
 
 const APP_SHELL = [
   './',
@@ -9,11 +9,27 @@ const APP_SHELL = [
   './app/icons.js',
   './app/appearance.js',
   './app/state.js',
+  './app/decide.js',
+  './app/ui-data.js',
+  './app/voice.js',
   './lib/i18n.js',
+  './lib/settings.js',
   './lib/format.js',
   './lib/phone.js',
   './lib/report.js',
+  './lib/intent/normalize.js',
+  './lib/intent/resolve.js',
   './lib/db/repository.js',
+  './lib/providers/http.js',
+  './lib/providers/prompts.js',
+  './lib/providers/browser.js',
+  './lib/providers/openai-compatible.js',
+  './lib/providers/gemini.js',
+  './lib/providers/opencode.js',
+  './lib/providers/index.js',
+  './lib/speech/speak.js',
+  './lib/speech/recognize.js',
+  './lib/speech/recorder.js',
   './manifest.webmanifest',
   './icons/icon.svg'
 ];

@@ -20,17 +20,22 @@
 
   <header id="bar" class="topbar">
     <div class="topbar__inner">
-      <div class="brand">
-        <span class="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-            <path d="M12 7v14"/>
-            <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
-            <path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/>
-          </svg>
-        </span>
-        <div class="brand__text">
-          <h1>बोल खाता</h1>
-          <p>Bol Khata · Your voice ledger</p>
+      <div class="topbar__left">
+        <button id="back" class="icon-btn icon-btn--ghost" type="button" aria-label="वापस / Back" hidden>
+          <span class="icon" data-icon="back"></span>
+        </button>
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M12 7v14"/>
+              <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+              <path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/>
+            </svg>
+          </span>
+          <div class="brand__text">
+            <h1>बोल खाता</h1>
+            <p>Bol Khata · Your voice ledger</p>
+          </div>
         </div>
       </div>
       <button id="searchBtn" class="icon-btn" type="button" aria-label="ग्राहक खोजें / Search customers">
@@ -89,6 +94,8 @@
           <span class="badge badge--neutral" id="customerBadge">0</span>
         </div>
 
+        <div id="customerSort" class="chips" role="group" aria-label="क्रम / Sort"></div>
+
         <label class="field field--search">
           <span class="icon" data-icon="search" aria-hidden="true"></span>
           <span class="sr-only">ग्राहक खोजें / Search customers</span>
@@ -106,50 +113,20 @@
       </section>
     </section>
 
-    <section id="screen-reports" class="screen" data-screen="reports" aria-label="रिपोर्ट / Reports" hidden>
-      <div class="screen-intro">
-        <p class="eyebrow">रिपोर्ट <span>Reports</span></p>
-        <h2>अपने धंधे का पूरा हिसाब</h2>
-        <p class="screen-intro__sub">आपकी दैनिक और मासिक बिक्री रिपोर्ट यहाँ दिखेगी।<span class="copy-en">Your daily and monthly sales reports will appear here.</span></p>
-      </div>
-      <div class="placeholder-panel">
-        <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="chart"></span></span>
-        <h2>रिपोर्ट जल्द आ रही है <span>Reports coming soon</span></h2>
-        <p>दिन, हफ़्ते और महीने का उधार-जमा हिसाब एक नज़र में देखें और प्रिंट करें।<span class="copy-en">See daily, weekly and monthly credit and payments at a glance, then print.</span></p>
-        <span class="badge">अगला अपडेट / Next milestone</span>
-      </div>
-    </section>
+    <section id="screen-reports" class="screen" data-screen="reports" aria-label="रिपोर्ट / Reports" hidden></section>
 
-    <section id="screen-customer" class="screen" data-screen="customer" aria-label="ग्राहक / Customer" hidden>
-      <div class="screen-intro">
-        <p class="eyebrow">ग्राहक <span>Customer</span></p>
-        <h2>ग्राहक की पूरी कहानी</h2>
-        <p class="screen-intro__sub">उधार, जमा और रिमाइंडर एक ही जगह।<span class="copy-en">Credit, payments and reminders in one place.</span></p>
-      </div>
-      <div class="placeholder-panel">
-        <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="user"></span></span>
-        <h2>ग्राहक विवरण जल्द आएगा <span>Customer details coming soon</span></h2>
-        <p>किसी ग्राहक पर टैप करने पर उसका पूरा खाता यहाँ खुलेगा।<span class="copy-en">Tap a customer to open their full ledger here.</span></p>
-        <span class="badge">अगला अपडेट / Next milestone</span>
-      </div>
-    </section>
+    <section id="screen-customer" class="screen" data-screen="customer" aria-label="ग्राहक / Customer" hidden></section>
 
-    <section id="screen-settings" class="screen" data-screen="settings" aria-label="सेटिंग्स / Settings" hidden>
-      <div class="screen-intro">
-        <p class="eyebrow">सेटिंग्स <span>Settings</span></p>
-        <h2>ऐप अपने हिसाब से</h2>
-        <p class="screen-intro__sub">थीम, आवाज़, भाषा और बैकअप।<span class="copy-en">Theme, voice, language and backup.</span></p>
-      </div>
-      <div class="placeholder-panel">
-        <span class="placeholder-panel__art" aria-hidden="true"><span class="icon" data-icon="sliders"></span></span>
-        <h2>सेटिंग्स जल्द आ रही हैं <span>Settings coming soon</span></h2>
-        <p>डार्क मोड, आवाज़ की भाषा, अपनी AI कुंजी और बैकअप विकल्प अगले अपडेट में मिलेंगे।<span class="copy-en">Dark mode, voice language, your own AI key and backup options are coming next.</span></p>
-        <span class="badge">अगला अपडेट / Next milestone</span>
-      </div>
-    </section>
+    <section id="screen-settings" class="screen" data-screen="settings" aria-label="सेटिंग्स / Settings" hidden></section>
   </main>
 
-  <section id="status" class="sheet-veil" aria-label="स्थिति / Status" hidden></section>
+  <section id="sheet" class="sheet-veil" aria-label="विवरण / Details" hidden></section>
+
+  <section id="typingSheet" class="typing-veil" aria-label="लिखें / Type" hidden></section>
+
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+
+  <section id="voiceOverlay" class="voice-veil" aria-label="आवाज़ / Voice" hidden></section>
 
   <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
